@@ -1,0 +1,29 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Campus community</title>
+  <desc id="desc">Three students walk together in front of a university building on a bright day.</desc>
+  <path d="M43 315c45-81 144-111 237-85 90 26 146 6 215-4 48-7 84 17 102 89H43Z" fill="#D7E8D9"/>
+  <path d="M110 311V151l177-95 179 95v160H110Z" fill="#F8F4E9"/>
+  <path d="m87 158 200-109 202 109-17 21-185-99-184 99-16-21Z" fill="#254C70"/>
+  <path d="M262 311v-91c0-22 18-40 40-40s40 18 40 40v91h-80Z" fill="#D5A96C"/>
+  <path d="M151 178h55v47h-55zm218 0h55v47h-55zM151 246h55v45h-55zm218 0h55v45h-55z" fill="#A9CFCA"/>
+  <path d="M151 178h55v7h-55zm218 0h55v7h-55zM151 246h55v7h-55zm218 0h55v7h-55z" fill="#fff" fill-opacity=".72"/>
+  <path d="M0 312h640v68H0z" fill="#E8DCC4"/>
+  <path d="M255 312h94l72 68H198l57-68Z" fill="#D4C4A8"/>
+  <path d="M34 284c0-31 20-55 46-55s46 24 46 55v28H34v-28Z" fill="#6A9A83"/>
+  <path d="M505 274c0-36 23-64 52-64s52 28 52 64v38H505v-38Z" fill="#6A9A83"/>
+  <path d="M57 307h44v73H57zm467 0h44v73h-44z" fill="#A97953"/>
+  <circle cx="525" cy="56" r="27" fill="#E8B969"/>
+  <path d="M203 296c0-16 12-29 27-29s27 13 27 29v38h-54v-38Z" fill="#3F8190"/>
+  <circle cx="230" cy="254" r="16" fill="#B97854"/>
+  <path d="M212 250c3-17 30-22 37-4-9-3-14-8-18-12-2 7-10 13-19 16Z" fill="#273B4C"/>
+  <path d="m207 330-15 36m45-36 16 36" stroke="#30475C" stroke-width="10" stroke-linecap="round"/>
+  <path d="M369 296c0-16 12-29 27-29s27 13 27 29v38h-54v-38Z" fill="#CE8059"/>
+  <circle cx="396" cy="254" r="16" fill="#E0AC83"/>
+  <path d="M380 250c2-19 29-23 37-6-8-2-14-8-17-13-4 8-11 15-20 19Z" fill="#493B38"/>
+  <path d="m374 330-15 36m45-36 16 36" stroke="#34495D" stroke-width="10" stroke-linecap="round"/>
+  <path d="M284 307c0-15 11-27 25-27s25 12 25 27v34h-50v-34Z" fill="#D9A94F"/>
+  <circle cx="309" cy="266" r="15" fill="#8E5B43"/>
+  <path d="M294 264c0-16 25-23 34-5-8-2-13-6-17-11-2 7-9 13-17 16Z" fill="#272C31"/>
+  <path d="m296 337-12 31m35-31 12 31" stroke="#30475C" stroke-width="9" stroke-linecap="round"/>
+  <path d="M228 283h4m164 0h4m-88 20h3" stroke="#F8F4E9" stroke-width="4" stroke-linecap="round"/>
+</svg>
