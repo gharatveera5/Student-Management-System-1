@@ -1,8 +1,10 @@
 # SMS API Endpoint Contract (Documentation Only)
 
-**Current project phase:** frontend only. These routes are a proposed contract for future backend integration. No API server is included or started.
+The frontend uses these routes when `VITE_USE_SEED_DATA=false`. No API server is included or started in this repository.
 
-Base URL (future): `http://localhost:5000/api`
+Base URL: `VITE_API_BASE_URL` (default: `http://localhost:5000/api`)
+
+Collection `GET` responses must be a JSON array or an object with a `records` or `items` array. Mutations use JSON `POST` to the collection, `PUT` to the item, and `DELETE` to the item. Standard `{ "success": true, "data": ... }` response wrappers are supported. For cross-origin deployments, configure the backend to allow requests from the frontend origin.
 
 | Database table | Collection endpoint | Item endpoint | Planned operations |
 |---|---|---|---|
@@ -53,4 +55,4 @@ Base URL (future): `http://localhost:5000/api`
 
 ## Frontend field mapping
 
-The form fields in `src/data/modules.js` are based on the supplied SQL column names. Foreign-key fields currently accept IDs as text/number inputs in the mock UI. In a later integration phase, they can be replaced with dropdowns populated from related records.
+The form fields in `src/App.jsx` are based on the supplied SQL column names. Foreign-key fields accept IDs as text/number inputs. Mock records are isolated in `src/data/seedData.js`; the API paths are centralized in `src/api/endpoints.js`.
