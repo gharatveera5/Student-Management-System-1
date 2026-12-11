@@ -1,6 +1,27 @@
-﻿import { API_ENDPOINTS } from '../api/endpoints.js';
+import { API_ENDPOINTS } from '../api/endpoints.js';
 
-export const SEED_DATA_ENABLED = import.meta.env.VITE_USE_SEED_DATA === 'true';
+const DATA_SOURCE_STORAGE_KEY = 'sms_data_source';
+
+// Keep local and deployed demos consistent. The source changes only when a
+// user explicitly chooses another option in Settings.
+function getSeedMode() {
+  try {
+    return localStorage.getItem(DATA_SOURCE_STORAGE_KEY) !== 'backend';
+  } catch {
+    return true;
+  }
+}
+
+export const SEED_DATA_ENABLED = getSeedMode();
+
+export function setDataSource(useSeedData) {
+  try {
+    localStorage.setItem(DATA_SOURCE_STORAGE_KEY, useSeedData ? 'demo' : 'backend');
+  } catch {
+    throw new Error('Your browser could not save this preference. Enable site storage and try again.');
+  }
+  window.location.reload();
+}
 
 const moduleKeys = Object.keys(API_ENDPOINTS);
 const emptyRecords = () => Object.fromEntries(moduleKeys.map((key) => [key, []]));
@@ -56,6 +77,10 @@ export async function loadAllRecords() {
     if (localStorage.getItem(migrationKey) !== 'true') {
       let migrationComplete = true;
       for (const key of moduleKeys) {
+        if (errors[key]) {
+          migrationComplete = false;
+          continue;
+        }
         let savedRecords;
         try {
           savedRecords = JSON.parse(localStorage.getItem(`sms_${key}`) || 'null');

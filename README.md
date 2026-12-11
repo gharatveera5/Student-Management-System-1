@@ -10,7 +10,7 @@
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`). The included values configure the local API URL, backend mode, and CORS origin.
+2. Copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`). The included values configure the optional API URL and CORS origin.
 3. Start the frontend and API together:
    ```bash
    npm run dev:all
@@ -21,11 +21,11 @@ You can also run `npm run server` and `npm run dev` in separate terminals. SQLit
 
 The API allows local Vite origins by default. For another frontend origin, set `FRONTEND_ORIGIN` to a comma-separated list before starting the server. Set `DATABASE_FILE` to use a different SQLite file path.
 
-The demo starts with 25 students across five departments, seven courses, 12 faculty members, and 75 attendance entries. Dashboard cards and charts use collections loaded from the database. All dashboard collections support persistent CRUD so the existing sections remain usable.
+The app starts in demo mode in both local and deployed builds, with 25 students across five departments, seven courses, 12 faculty members, and 75 attendance entries. Dashboard cards and charts use the active records. To change data source, open Settings and select **Use backend API** or **Use demo data**; your choice is saved in that browser. Demo edits are stored in browser storage. The SQLite API initializes with the same starter records and keeps database edits between restarts.
 
 ## Deployment
 
-The frontend can be deployed separately, but the API must run on a Node host with a persistent disk for SQLite. Set `VITE_USE_SEED_DATA=false` and set `VITE_API_BASE_URL` to the public API base URL ending in `/api` in the frontend build environment. Set the backend's `FRONTEND_ORIGIN` to the frontend origin. Keep secrets on the backend; Vite exposes `VITE_*` values in browser code.
+The frontend can be deployed separately. Demo mode works without a backend and is the default in local and deployed builds. If users manually switch to the backend in Settings, set `VITE_API_BASE_URL` to the public API base URL ending in `/api` at build time, run the API on a Node host with a persistent disk for SQLite, and set the backend's `FRONTEND_ORIGIN` to the frontend origin. Keep secrets on the backend; Vite exposes `VITE_*` values in browser code. The saved source choice is per browser origin, so local and deployed sites each retain their own manual choice.
 
 ## Features
 

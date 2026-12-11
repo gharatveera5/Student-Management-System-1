@@ -1,26 +1,32 @@
-﻿# Deploy Student Management System to Vercel
+# Deploy Student Management System to Vercel
 
 This project is a Vite + React single-page frontend. Vercel can host the built frontend as a static site. This repository does **not** include the API server or database. In backend mode, you must have a separate API server running before the live records can load.
 
-## 1. Choose a data mode
+## 1. Data mode behavior (localhost and deployment)
 
-| Mode | `VITE_USE_SEED_DATA` | `VITE_API_BASE_URL` | What users see |
+Both local development and Vercel deployments start in **Demo (seed) mode** with the same starter records (`25` students, `5` departments, `7` courses, `12` faculty members, and `75` attendance entries from `backend/seedData.js`).
+
+| Mode | Default | How it changes | What users see |
 |---|---|---|---|
-| Demo | `true` | Not used | Sample students, departments, faculty, and courses. Changes are saved in that user's browser only. |
-| Backend | `false` | Your API base URL | Records returned by your API. Failed requests show an error state; the app does not substitute demo records. |
+| Demo | Yes (localhost & deployment) | Manual switch in **Settings** (`Use demo data`) | Sample students, departments, faculty, courses, and attendance. Edits are saved in that browser's `localStorage` and only change when manually modified. |
+| Backend | No | Manual switch in **Settings** (`Use backend API`) | Records returned by `VITE_API_BASE_URL`. Failed requests show an error state; the app does not fall back to demo records. |
 
-The sample `.env.example` selects demo mode. Copy it to `.env.local` for local work. `.env.local` and other `.env*` files are ignored by Git; `.env.example` is the safe template intended to be committed.
+Because the active mode is stored per browser in `localStorage` (`sms_data_source`), localhost and deployed builds behave identically and never switch automatically based on environment variables.
+
+The sample `.env.example` configures the optional local API URL and CORS origin. Copy it to `.env` (or `.env.local`) for local backend work:
 
 ```powershell
-Copy-Item .env.example .env.local
+Copy-Item .env.example .env
 ```
 
-Edit `.env.local`, save it, and restart `npm run dev` after changing the values. For backend mode, use a reachable API URL, for example:
+Edit `.env`, save it, and restart `npm run dev` (or `npm run dev:all`) after changing `VITE_API_BASE_URL`. For example:
 
 ```dotenv
-VITE_USE_SEED_DATA=false
 VITE_API_BASE_URL=http://localhost:5000/api
+FRONTEND_ORIGIN=http://localhost:5173
 ```
+
+Then open **Settings** in the app and click **Use backend API** whenever you want to switch manually.
 
 ## 2. Check the project before uploading
 
@@ -97,24 +103,21 @@ Vercel currently offers Node.js 26.x by default, and this project's `package.jso
 
 ## 5. Set Vercel environment variables
 
-Add these in **Project > Settings > Environment Variables**. Vite reads them during the build, so changing a value requires a new deployment to take effect.
+Add these in **Project > Settings > Environment Variables** if needed. Vite reads them during the build, so changing a value requires a new deployment to take effect.
 
-### Demo deployment
+### Demo deployment (default)
 
-```text
-VITE_USE_SEED_DATA=true
-```
+No `VITE_*` environment variables are required. Both localhost and deployed builds start in demo mode with the same starter records; demo records and edits live in each visitor's browser storage and are not shared between users or backed up by a server. Do not use demo mode for real student records.
 
-`VITE_API_BASE_URL` can be omitted in this mode. Demo records and edits live in each visitor's browser storage; they are not shared between users and are not backed up by a server. Do not use demo mode for real student records.
+### Optional backend API support
 
-### Backend deployment
+If you want users (or yourself) to be able to switch manually to **Use backend API** in **Settings** on the deployed site, set:
 
 ```text
-VITE_USE_SEED_DATA=false
 VITE_API_BASE_URL=https://YOUR-API-HOST.example.com/api
 ```
 
-Replace the example URL with the public HTTPS base URL of your API. The server must allow browser requests from your Vercel site through CORS. You can set different API URLs for Preview and Production. Vercel documents environment setup in [Managing Environment Variables](https://vercel.com/docs/environment-variables/managing-environment-variables).
+Replace the example URL with the public HTTPS base URL of your API. The app still starts in demo mode by default until you manually choose **Use backend API** in **Settings**. The server must allow browser requests from your Vercel site through CORS (`FRONTEND_ORIGIN`). You can set different API URLs for Preview and Production. Vercel documents environment setup in [Managing Environment Variables](https://vercel.com/docs/environment-variables/managing-environment-variables).
 
 ## 6. Connect a future backend
 
