@@ -5,10 +5,12 @@ import {
   House, Search, Bell, Plus, Download, Pencil, Trash2, X, Menu,
   ChevronDown, Settings, CircleHelp, ArrowLeft, Home, AlertCircle,
   Activity, CalendarDays, Megaphone, Clock3, ArrowUpRight, Sparkles,
+  CheckCircle2, TrendingUp,
 } from 'lucide-react';
 import { normalizeRecord, validateRecord } from './recordValidation.js';
 import { addRecord, editRecord, loadAllRecords, removeRecord, SEED_DATA_ENABLED } from './data/records.js';
 import { getDashboardData } from './data/dashboard.js';
+import LiquidEther from './components/LiquidEther.jsx';
 
 const modules = [
   { key: 'department', path: 'departments', label: 'Departments', icon: Building2, table: 'DEPARTMENT', fields: [['dept_id', 'Department ID', 'number', true], ['dept_name', 'Department name', 'text', true], ['total_students', 'Total students', 'number'], ['total_faculty', 'Total faculty', 'number'], ['feedback', 'Feedback', 'number'], ['budget', 'Budget', 'number'], ['hod_name', 'HOD name', 'text']] },
@@ -34,12 +36,19 @@ function pathFor(moduleKey) {
   return module ? `/${module.path}` : '/dashboard';
 }
 
-function resolvePath(pathname) {
-  if (pathname === '/') return { active: 'landing', found: true };
-  if (pathname === '/login') return { active: 'login', found: true };
-  if (pathname === '/register') return { active: 'register', found: true };
-  if (pathname === '/dashboard') return { active: 'dashboard', found: true };
-  const module = modules.find((item) => `/${item.path}` === pathname.replace(/\/$/, ''));
+const staticRoutes = new Map([
+  ['/', 'landing'],
+  ['/index.html', 'landing'],
+  ['/login', 'login'],
+  ['/register', 'register'],
+  ['/dashboard', 'dashboard'],
+]);
+
+function resolvePath(pathname = '/') {
+  const path = pathname.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
+  const staticRoute = staticRoutes.get(path);
+  if (staticRoute) return { active: staticRoute, found: true };
+  const module = modules.find((item) => `/${item.path}` === path);
   return module ? { active: module.key, found: true } : { active: null, found: false };
 }
 
@@ -58,6 +67,8 @@ function App() {
   const [form, setForm] = useState({});
   const [formError, setFormError] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [activity, setActivity] = useState([]);
   const route = resolvePath(pathname);
@@ -89,6 +100,7 @@ function App() {
     if (window.location.pathname !== path) window.history.pushState({}, '', path);
     setPathname(path);
     setMobileOpen(false);
+    setProfileOpen(false);
     setQuery('');
     setNotice('');
   };
@@ -181,8 +193,8 @@ function App() {
   }
 
   const nav = <>
-    <a className="brand" href="/dashboard" onClick={(event) => { event.preventDefault(); navigate('/dashboard'); }} aria-label="Campus Tour dashboard">
-      <span className="brand-mark"><GraduationCap size={23} /></span><span><b>Campus <span>Tour</span></b><small>ADMIN PORTAL</small></span>
+    <a className="brand" href="/dashboard" onClick={(event) => { event.preventDefault(); navigate('/dashboard'); }} aria-label="CampusFlow dashboard">
+      <span className="brand-mark"><GraduationCap size={23} /></span><span><b>Campus<span>Flow</span></b><small>ADMIN PORTAL</small></span>
     </a>
     <div className="nav-label">WORKSPACE</div>
     <a className={`nav-item ${active === 'dashboard' ? 'active' : ''}`} href="/dashboard" onClick={(event) => { event.preventDefault(); navigate('/dashboard'); }}><LayoutDashboard size={18} /> Dashboard</a>
@@ -191,24 +203,26 @@ function App() {
     <button className="nav-item" onClick={() => { navigate('/dashboard'); requestAnimationFrame(() => document.getElementById('analytics-section')?.scrollIntoView({ behavior: 'smooth' })); }}><Activity size={18} /> Reports</button>
     <div className="nav-label">CAMPUS MODULES</div>
     {modules.filter((module) => !['student', 'attendance', 'course', 'department'].includes(module.key)).map((module) => <a key={module.key} className={`nav-item ${active === module.key ? 'active' : ''}`} href={pathFor(module.key)} onClick={(event) => { event.preventDefault(); navigate(pathFor(module.key)); }}><module.icon size={18} />{module.label}</a>)}
-    <div className="sidebar-bottom"><div className="help-card"><CircleHelp size={18} /><div><b>Need help?</b><small>Manage your campus easily.</small></div></div><button className="nav-item" onClick={() => setUtilityModal('settings')}><Settings size={18} /> Settings</button><button className="nav-item" onClick={() => navigate('/')}><ArrowLeft size={18} /> Logout</button></div>
+    <div className="sidebar-bottom"><div className="help-card"><CircleHelp size={18} /><div><b>Need help?</b><small>Manage your campus easily.</small></div></div><button className="nav-item" onClick={() => setUtilityModal('settings')}><Settings size={18} /> Settings</button><button className="nav-item" onClick={() => navigate('/')}><Home size={18} /> Public landing page</button></div>
   </>;
 
   if (!route.found) return <NotFound onHome={() => navigate('/dashboard')} onBack={() => window.history.back()} />;
-  if (active === 'landing') return <CampusTourLanding onExplore={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} onLogin={() => navigate('/login')} onRegister={() => navigate('/register')} onNavigate={navigate} data={data} loading={loading} loadErrors={loadErrors} />;
-  if (active === 'login' || active === 'register') return <AdminAccessPage mode={active} onHome={() => navigate('/')} onDashboard={() => navigate('/dashboard')} onLogin={() => navigate('/login')} />;
+  if (active === 'landing') return <CampusTourLanding onExplore={() => navigate('/login')} onLogin={() => navigate('/login')} onNavigate={navigate} data={data} loading={loading} loadErrors={loadErrors} />;
+  if (active === 'login' || active === 'register') return <AdminAccessPage mode={active} onHome={() => navigate('/')} onLogin={() => navigate('/login')} />;
 
-  return <div className="app-shell">
+  return <div className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
     <aside className={`sidebar ${mobileOpen ? 'show' : ''}`}>{nav}</aside>
     {mobileOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <main className="main">
-      <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(!mobileOpen)}><Menu /></button><div className="breadcrumb"><a href="/dashboard" onClick={(event) => { event.preventDefault(); navigate('/dashboard'); }}>Workspace</a><span>/</span><b>{current?.label || 'Dashboard'}</b></div></div>
-        <div className="top-actions"><form className="search-global" onSubmit={submitSearch}><Search size={16} /><input aria-label="Search modules" placeholder="Search modules..." value={query} onChange={(event) => setQuery(event.target.value)} /><button type="submit" className="search-submit">Go</button></form><button className="icon-btn notification" aria-label="Notifications" onClick={() => setUtilityModal('notifications')}><Bell size={19} /></button><div className="profile"><div className="avatar">AD</div><div><b>Admin User</b><small>Administrator</small></div><ChevronDown size={15} /></div></div>
+      <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" aria-label={mobileOpen ? 'Close navigation' : 'Toggle sidebar'} onClick={() => { if (window.matchMedia('(max-width: 700px)').matches) setMobileOpen((open) => !open); else setSidebarCollapsed((collapsed) => !collapsed); }}><Menu /></button><div className="breadcrumb"><a href="/dashboard" onClick={(event) => { event.preventDefault(); navigate('/dashboard'); }}>Workspace</a><span>/</span><b>{current?.label || 'Dashboard'}</b></div></div>
+        <div className="top-actions"><form className="search-global" onSubmit={submitSearch}><Search size={16} /><input aria-label="Search modules" placeholder="Search modules..." value={query} onChange={(event) => setQuery(event.target.value)} /><button type="submit" className="search-submit">Go</button></form><button className="icon-btn notification" aria-label="Notifications" onClick={() => setUtilityModal('notifications')}><Bell size={19} /></button><div className="profile-wrap"><button className="profile" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => setProfileOpen((open) => !open)}><div className="avatar">WS</div><div><b>Workspace</b><small>Account access not configured</small></div><ChevronDown size={15} /></button>{profileOpen && <div className="profile-menu" role="menu"><button role="menuitem" onClick={() => { setProfileOpen(false); setUtilityModal('settings'); }}><Settings size={15} /> Workspace settings</button><button role="menuitem" onClick={() => navigate('/')}><Home size={15} /> Public landing page</button><button role="menuitem" onClick={() => navigate('/login')}><ArrowLeft size={15} /> Login page</button></div>}</div></div>
       </header>
       <section className="content">
+        <div key={active} className="page-transition">
         {operationError && <div className="notice error-notice" role="alert"><AlertCircle size={17} />{operationError}<button className="notice-close" aria-label="Dismiss message" onClick={() => setOperationError('')}><X size={15} /></button></div>}
         {notice && <div className="notice success-notice" role="status">{notice}<button className="notice-close" aria-label="Dismiss message" onClick={() => setNotice('')}><X size={15} /></button></div>}
         {active === 'dashboard' ? <Dashboard data={data} dashboard={getDashboardData(data)} activity={activity} loading={loading} loadErrors={loadErrors} onRetry={retryLoad} navigate={navigate} openAdd={() => { navigate(pathFor('student')); openAdd(); }} /> : <ModulePage current={current} rows={rows} data={data} query={query} setQuery={setQuery} loading={loading} error={loadErrors[active] || loadErrors.__global} onRetry={retryLoad} operationPending={operationPending} openAdd={openAdd} openEdit={openEdit} remove={remove} exportCSV={exportCSV} />}
+        </div>
       </section>
     </main>
     {modal && current && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(false); }}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="record-modal-title"><div className="modal-head"><div><h2 id="record-modal-title">{editing ? 'Edit' : 'Add'} {current.label.replace(/s$/, '')}</h2><p>Enter the details below to {editing ? 'update' : 'create'} this record.</p></div><button className="icon-btn" aria-label="Close form" onClick={() => setModal(false)}><X size={19} /></button></div>
@@ -220,40 +234,130 @@ function App() {
   </div>;
 }
 
-function CampusTourLanding({ onExplore, onLogin, onRegister, onNavigate, data, loading, loadErrors }) {
+function CampusTourLanding({ onExplore, onLogin, onNavigate, data, loading, loadErrors }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const dashboard = getDashboardData(data);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [statValues, setStatValues] = useState([0, 0, 0, 0]);
+  const attendanceEntries = data.attendance.filter((record) => ['present', 'absent', 'late'].includes(String(record.status || '').toLowerCase()));
+  const attendancePercent = attendanceEntries.length
+    ? Math.round((attendanceEntries.filter((record) => String(record.status).toLowerCase() === 'present').length / attendanceEntries.length) * 100)
+    : null;
+  const liveTargets = [data.student.length, data.course.length, data.faculty.length, attendancePercent || 0];
+  const departmentCounts = data.department.map((department) => ({
+    ...department,
+    count: data.student.filter((student) => String(student.dept_id) === String(department.dept_id)).length,
+  }));
+  const maxDepartmentCount = Math.max(1, ...departmentCounts.map((department) => department.count));
+  const previewStudents = data.student.slice(-3).reverse();
+  const previewAttendance = data.attendance.slice(-3).reverse();
+  useEffect(() => {
+    const sections = document.querySelectorAll('.ct-landing .ct-reveal');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      sections.forEach((section) => section.classList.add('is-visible'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (loading) return undefined;
+    const statsSection = document.getElementById('ct-stats');
+    if (!statsSection) return undefined;
+    let frame = 0;
+    let started = false;
+    const animate = () => {
+      if (started) return;
+      started = true;
+      const start = performance.now();
+      const duration = 1300;
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setStatValues(liveTargets.map((target) => Math.round(target * eased)));
+        if (progress < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      setStatValues(liveTargets);
+      return undefined;
+    }
+    const counterObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        animate();
+        counterObserver.disconnect();
+      }
+    }, { threshold: 0.35 });
+    counterObserver.observe(statsSection);
+    return () => { counterObserver.disconnect(); cancelAnimationFrame(frame); };
+  }, [loading, liveTargets[0], liveTargets[1], liveTargets[2], liveTargets[3]]);
+  useEffect(() => {
+    if (!demoOpen) return undefined;
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setDemoOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [demoOpen]);
   const features = [
     { icon: GraduationCap, title: 'Student Management', text: 'Keep student profiles, enrollment details, and records organized.', route: '/students' },
     { icon: Users, title: 'Faculty Management', text: 'Manage faculty information and connect staff with departments.', route: '/faculty' },
-    { icon: CalendarCheck, title: 'Attendance', text: 'Record and review attendance information in one place.', route: '/attendance' },
-    { icon: BookOpen, title: 'Courses', text: 'Bring course details and academic offerings together.', route: '/courses' },
-    { icon: Library, title: 'Library', text: 'Track library items and student borrowing records.', route: '/library' },
-    { icon: FileText, title: 'Assignments', text: 'Organize assignment records, due dates, and submissions.', route: '/assignments' },
-    { icon: Megaphone, title: 'Events', text: 'Review upcoming examinations and academic deadlines.', route: '/dashboard' },
-    { icon: CalendarDays, title: 'Academic Calendar', text: 'See scheduled exams and assignment deadlines together.', route: '/dashboard' },
+    { icon: CalendarCheck, title: 'Attendance Tracking', text: 'Review attendance records and understand participation.', route: '/attendance' },
+    { icon: BookOpen, title: 'Course Management', text: 'Bring courses, subjects, and academic programs together.', route: '/courses' },
+    { icon: Library, title: 'Digital Library', text: 'Keep library collections and borrowing records organized.', route: '/library' },
+    { icon: ClipboardCheck, title: 'Assignments & Results', text: 'Follow assignment deadlines, submissions, and student outcomes.', route: '/assignments' },
   ];
   const stats = [
-    { label: 'Students', key: 'student', value: dashboard.totalStudents, icon: GraduationCap },
-    { label: 'Faculty', key: 'faculty', value: dashboard.totalFaculty, icon: Users },
-    { label: 'Departments', key: 'department', value: dashboard.totalDepartments, icon: Building2 },
-    { label: 'Courses', key: 'course', value: dashboard.totalCourses, icon: BookOpen },
+    { label: 'Students', value: statValues[0], suffix: '', icon: GraduationCap, errorKey: 'student' },
+    { label: 'Programs', value: statValues[1], suffix: '', icon: BookOpen, errorKey: 'course' },
+    { label: 'Faculty', value: statValues[2], suffix: '', icon: Users, errorKey: 'faculty' },
+    { label: 'Attendance rate', value: statValues[3], suffix: '%', icon: CalendarCheck, errorKey: 'attendance' },
   ];
-  const valueFor = (stat) => loading ? '…' : loadErrors[stat.key] || loadErrors.__global ? '—' : stat.value.toLocaleString();
+  const statsHaveErrors = stats.some((stat) => Boolean(loadErrors[stat.errorKey]));
   return <main className="landing-shell ct-landing">
-    <header className="landing-nav ct-nav"><a className="landing-brand ct-brand" href="#home" aria-label="Campus Tour home"><span className="landing-brand-mark"><GraduationCap size={22} /></span><span>Campus <b>Tour</b><small>COLLEGE MANAGEMENT</small></span></a><nav className={`landing-links ct-nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation"><a href="#home" onClick={() => setMenuOpen(false)}>Home</a><a href="#features" onClick={() => setMenuOpen(false)}>Features</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a></nav><div className="landing-auth"><button className="landing-login" onClick={onLogin}>Login</button><button className="ct-register" onClick={onRegister}>Register</button><button className="ct-menu-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><Menu size={19} /></button></div></header>
-    <section className="landing-hero ct-hero" id="home"><div className="ct-hero-copy"><div className="landing-eyebrow"><span /> CAMPUS LIFE, CONNECTED</div><h1>Your Campus.<br />One Digital Destination.</h1><p className="landing-lede">Smarter campus management, connected students, empowered faculty and seamless academic experiences — all in one place.</p><div className="landing-hero-actions"><button className="landing-primary" onClick={onExplore}>Explore Campus <ArrowUpRight size={17} /></button><button className="landing-secondary" onClick={onLogin}>Admin Login</button></div><div className="ct-trusted"><span>Everything your campus needs, in one platform.</span><div className="ct-trusted-items"><i><GraduationCap size={15} /> Students</i><i><Users size={15} /> Faculty</i><i><CalendarCheck size={15} /> Attendance</i><i><BookOpen size={15} /> Courses</i><i><Library size={15} /> Library</i><i><FileText size={15} /> Assignments</i></div></div></div><div className="ct-photo-wrap" aria-hidden="true"><img className="ct-hero-photo" src="https://images.unsplash.com/photo-1774600787310-6f9559d9bdac?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=85&amp;w=2400" alt="" fetchPriority="high" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><div className="ct-photo-overlay" /></div></section>
-    <section className="ct-stats" aria-labelledby="ct-stats-title"><div className="ct-stats-intro"><div className="section-kicker">CAMPUS AT A GLANCE</div><h2 id="ct-stats-title">A clearer view of your institution.</h2><p>Counts reflect the records currently available to the application.</p></div><div className="ct-stats-grid">{stats.map((stat) => <article className="ct-stat" key={stat.key}><span className="ct-stat-icon"><stat.icon size={18} /></span><b>{valueFor(stat)}</b><small>{stat.label}</small></article>)}</div>{(SEED_DATA_ENABLED || Object.keys(loadErrors).length > 0) && <p className="ct-stats-note" role="status">{SEED_DATA_ENABLED ? 'Demo figures from sample records; these are not live institution totals.' : 'Some figures are unavailable because the backend could not return those records.'}</p>}</section>
-    <section className="landing-features ct-features" id="features"><div className="landing-section-intro"><div className="section-kicker">THE CAMPUS TOUR PLATFORM</div><h2>Everything your campus needs, connected.</h2><p>Explore the tools available in the college management workspace.</p></div><div className="landing-feature-grid">{features.map((feature, index) => <button type="button" className="landing-feature ct-feature" key={feature.title} onClick={() => onNavigate(feature.route)}><span className={`landing-feature-icon ct-feature-icon ct-icon-${index % 4}`}><feature.icon size={20} /></span><h3>{feature.title}</h3><p>{feature.text}</p><span className="landing-feature-link">Explore <ArrowUpRight size={14} /></span></button>)}</div></section>
-    <section className="landing-about ct-about" id="about"><div className="landing-about-icon"><LayoutDashboard size={24} /></div><div><div className="section-kicker">ABOUT CAMPUS TOUR</div><h2>College administration, brought into one platform.</h2><p>Campus Tour helps teams manage student and faculty records, attendance, courses, and other academic operations through a connected workspace. Existing records continue to come from the configured data source, so campus information stays grounded in the backend.</p></div><button className="landing-secondary" onClick={onLogin}>Admin access <ArrowUpRight size={15} /></button></section>
-    <section className="landing-contact ct-contact" id="contact"><div><div className="section-kicker">CONTACT</div><h2>Let’s make campus operations simpler.</h2><p>For access or institution-specific questions, contact your college administrator. Configure your institution’s official contact details before publishing this page.</p></div><button className="landing-primary" onClick={onLogin}>Admin Login <ArrowUpRight size={16} /></button></section>
-    <footer className="landing-footer ct-footer"><a className="landing-footer-brand ct-footer-brand" href="#home">Campus <span>Tour</span></a><span>College management, connected.</span><nav aria-label="Footer navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#features">Features</a><a href="#contact">Contact</a><button onClick={onLogin}>Login</button></nav><small>Contact: institution details to be configured · © {new Date().getFullYear()} Campus Tour</small></footer>
-  </main>;
+    <header className="landing-nav ct-nav"><a className="landing-brand ct-brand" href="#home" aria-label="CampusFlow home"><span className="landing-brand-mark"><GraduationCap size={22} /></span><span>Campus<b>Flow</b><small>COLLEGE MANAGEMENT</small></span></a><nav className={`landing-links ct-nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation"><a href="#home" onClick={() => setMenuOpen(false)}>Home</a><a href="#features" onClick={() => setMenuOpen(false)}>Features</a><a href="#academics" onClick={() => setMenuOpen(false)}>Academics</a><a href="#community" onClick={() => setMenuOpen(false)}>Campus life</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a></nav><div className="landing-auth"><button className="landing-login" onClick={onLogin}>Login</button><button className="ct-register" onClick={onLogin}>Get Started <ArrowUpRight size={14} /></button><button className="ct-menu-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><Menu size={19} /></button></div></header>
+    <section className="landing-hero ct-hero" id="home"><LiquidEther className="ct-liquid-background" colors={['#5369F4', '#39C7D0', '#B778EC']} intensity={1.15} mouseForce={15} cursorSize={90} persistence={0.84} resolution={0.42} autoDemo autoSpeed={0.24} autoIntensity={1.3} clickBurst={false} maxDevicePixelRatio={1.5} /><div className="ct-hero-copy"><div className="landing-eyebrow"><span /> ONE CONNECTED CAMPUS</div><h1>Smarter Campus Management.<br /><em>Better Learning Experiences.</em></h1><p className="landing-lede">CampusFlow brings students, faculty, academics, and campus operations into one connected workspace, making college management simpler, faster, and smarter.</p><div className="landing-hero-actions"><button className="landing-primary" onClick={onExplore}>Explore Platform <ArrowUpRight size={17} /></button><button className="landing-secondary" onClick={() => setDemoOpen(true)}>Watch Demo <ArrowUpRight size={16} /></button></div><div className="ct-trusted"><span>One connected platform for the work behind great learning.</span><div className="ct-trusted-items"><i><GraduationCap size={15} /> Students</i><i><Users size={15} /> Faculty</i><i><CalendarCheck size={15} /> Attendance</i><i><BookOpen size={15} /> Courses</i><i><Library size={15} /> Library</i><i><FileText size={15} /> Assignments</i></div></div></div><div className="ct-photo-wrap"><img className="ct-hero-photo" src="/campus-life.svg" alt="Illustration of students walking together across a university campus" fetchPriority="high" /><div className="ct-photo-overlay" /><div className="ct-floating-card ct-floating-manage"><span><CheckCircle2 size={17} /></span><div><b>Manage easily</b><small>Everyday work, organized</small></div></div><div className="ct-floating-card ct-floating-progress"><span><TrendingUp size={17} /></span><div><b>Track progress</b><small>Clear, connected records</small></div></div><div className="ct-floating-card ct-floating-time"><span><Clock3 size={17} /></span><div><b>Save time</b><small>Less admin, more learning</small></div></div><div className="ct-image-caption"><span><Activity size={16} /></span><div><b>Campus life, connected</b><small>One clear view for everyday operations</small></div><i className="ct-live-dot" aria-hidden="true" /></div></div></section>
+        <section className="ct-stats ct-reveal" id="ct-stats" aria-labelledby="ct-stats-title">
+      <div className="ct-stats-intro"><div className="section-kicker">CAMPUS AT A GLANCE</div><h2 id="ct-stats-title">A clearer view of your institution.</h2><p>{loading ? 'Loading current campus records...' : statsHaveErrors ? 'Some figures are unavailable while records finish syncing.' : 'Live totals calculated from your campus records.'}</p></div>
+      <div className="ct-stats-grid">{stats.map((stat) => { const unavailable = loading || Boolean(loadErrors[stat.errorKey]) || (stat.errorKey === 'attendance' && attendancePercent === null); return <article className={`ct-stat ${unavailable ? 'is-unavailable' : ''}`} key={stat.label}><span className="ct-stat-icon"><stat.icon size={18} /></span><b>{unavailable ? '\u2014' : `${stat.value.toLocaleString()}${stat.suffix}`}</b><small>{stat.label}</small></article>; })}</div>
+      <p className="ct-stats-note">{statsHaveErrors ? 'Figures refresh when the unavailable collection reconnects.' : 'A live snapshot of the records in your connected workspace.'}</p>
+    </section>
+    <section className="landing-features ct-features ct-reveal" id="features"><div className="landing-section-intro"><div className="section-kicker">THE CAMPUSFLOW PLATFORM</div><h2>Everything Your Campus Needs, In One Place.</h2><p>Connected tools for the people, programs, and everyday work that keep a campus moving.</p></div><div className="landing-feature-grid">{features.map((feature, index) => <button type="button" className="landing-feature ct-feature" key={feature.title} style={{ '--card-index': index }} onClick={() => onNavigate(feature.route)}><span className={`landing-feature-icon ct-feature-icon ct-icon-${index % 4}`}><feature.icon size={20} /></span><h3>{feature.title}</h3><p>{feature.text}</p><span className="landing-feature-link">Explore <ArrowUpRight size={14} /></span></button>)}</div></section>
+    <section className="ct-academics ct-reveal" id="academics" aria-labelledby="ct-academics-title">
+      <div className="ct-academics-heading"><div><div className="section-kicker">ACADEMICS, CONNECTED</div><h2 id="ct-academics-title">The people and programs behind campus life.</h2><p>Explore departments and programs from the same records used by your workspace.</p></div><span className="ct-live-badge"><i /> LIVE RECORDS</span></div>
+      <div className="ct-academic-grid">
+        <article className="ct-academic-panel"><header><div><span>01 / DEPARTMENTS</span><h3>Find your academic home</h3></div><button onClick={() => onNavigate('/departments')}>All departments <ArrowUpRight size={14} /></button></header>
+          {loading ? <p className="ct-academic-state">Loading departments...</p> : loadErrors.department ? <p className="ct-academic-state">Departments are temporarily unavailable.</p> : departmentCounts.length ? <div className="ct-department-list">{departmentCounts.slice(0, 5).map((department, index) => <button className="ct-department-row" key={department.dept_id} onClick={() => onNavigate('/departments')}><i className={`ct-dept-mark mark-${index % 4}`}>{String(index + 1).padStart(2, '0')}</i><span><b>{department.dept_name}</b><small>{department.count} student{department.count === 1 ? '' : 's'}</small></span><ArrowUpRight size={15} /></button>)}</div> : <p className="ct-academic-state">Add departments to see them here.</p>}
+        </article>
+        <article className="ct-academic-panel ct-program-panel"><header><div><span>02 / PROGRAMS</span><h3>Learning paths, in view</h3></div><button onClick={() => onNavigate('/courses')}>All programs <ArrowUpRight size={14} /></button></header>
+          {loading ? <p className="ct-academic-state">Loading courses...</p> : loadErrors.course ? <p className="ct-academic-state">Programs are temporarily unavailable.</p> : data.course.length ? <div className="ct-program-list">{data.course.slice(0, 4).map((course, index) => <button className="ct-program-row" key={course.course_id ?? index} onClick={() => onNavigate('/courses')}><i className={`ct-program-mark program-${index % 4}`}><BookOpen size={16} /></i><span><b>{course.course_Name || course.course_name || course.COURSE_CODE || 'Academic program'}</b><small>{course.COURSE_CODE || course.INSTRUCTOR_NAME || 'Course record'}</small></span><ArrowUpRight size={15} /></button>)}</div> : <p className="ct-academic-state">Add courses to see programs here.</p>}
+        </article>
+      </div>
+    </section>
+    <section className="ct-community ct-reveal" id="community" aria-labelledby="ct-community-title"><div className="ct-community-intro"><span className="section-kicker">BEYOND THE CLASSROOM</span><h2 id="ct-community-title">A campus is made by the moments between classes.</h2><p>Societies, shared projects, and campus events make room for students to learn from one another and find their people.</p></div><div className="ct-community-cards"><article><span>01</span><h3>Find your people</h3><p>Interest groups and student societies turn shared curiosity into community.</p><i><Users size={18} /></i></article><article><span>02</span><h3>Make something together</h3><p>Projects, workshops, and peer learning carry classroom ideas further.</p><i><Sparkles size={18} /></i></article><article><span>03</span><h3>Take part in campus life</h3><p>Events and traditions make each campus community its own.</p><i><CalendarDays size={18} /></i></article></div></section>
+        <section className="ct-dashboard-preview ct-reveal" aria-labelledby="ct-preview-title"><div className="ct-preview-heading"><div><div className="section-kicker">A CLEARER CAMPUS PICTURE</div><h2 id="ct-preview-title">Your campus, at a glance.</h2><p>The same live records power this preview and your admin workspace.</p></div><span className="ct-preview-badge"><span /> {loading ? 'SYNCING RECORDS' : 'LIVE CAMPUS DATA'}</span></div>
+      <div className="ct-preview-frame"><aside className="ct-preview-sidebar"><span className="ct-preview-logo"><GraduationCap size={18} /></span><span className="active"><LayoutDashboard size={16} /></span><span><Users size={16} /></span><span><BookOpen size={16} /></span><span><CalendarCheck size={16} /></span><span><Library size={16} /></span></aside><div className="ct-preview-main"><header className="ct-preview-top"><div><small>WORKSPACE OVERVIEW</small><b>Your campus, in sync.</b></div><span className="ct-preview-avatar">CF</span></header>
+        <div className="ct-preview-kpis">{stats.map((stat) => { const unavailable = loading || Boolean(loadErrors[stat.errorKey]) || (stat.errorKey === 'attendance' && attendancePercent === null); return <article key={stat.label}><small>{stat.label}</small><b>{unavailable ? '\u2014' : `${stat.value.toLocaleString()}${stat.suffix}`}</b><i><Activity size={12} /> {unavailable ? 'Awaiting records' : 'Current records'}</i></article>; })}</div>
+        <div className="ct-preview-grid"><article className="ct-preview-chart"><div className="ct-preview-card-heading"><div><b>Students by department</b><small>Current student records</small></div><button onClick={() => onNavigate('/departments')}>View <ArrowUpRight size={12} /></button></div><div className="ct-preview-chart-area"><div className="ct-preview-ylabels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span></div><div className="ct-preview-bars" aria-label="Students grouped by department">{departmentCounts.slice(0, 6).map((department, index) => <i key={department.dept_id} title={`${department.dept_name}: ${department.count} students`} style={{ height: `${Math.max(4, (department.count / maxDepartmentCount) * 100)}%` }} className={`bar-${index % 4}`} />)}</div></div><div className="ct-preview-months">{departmentCounts.slice(0, 6).map((department) => <span key={department.dept_id} title={department.dept_name}>{department.dept_name.split(' ').map((part) => part[0]).join('').slice(0, 3)}</span>)}</div></article>
+          <article className="ct-preview-activity"><div className="ct-preview-card-heading"><div><b>Recent attendance</b><small>Latest recorded entries</small></div><button onClick={() => onNavigate('/attendance')}>View <ArrowUpRight size={12} /></button></div>{previewAttendance.length ? previewAttendance.map((record, index) => { const student = data.student.find((item) => String(item.student_id) === String(record.student_id)); return <div className="ct-preview-event" key={record.attendance_id ?? index}><span className={`${String(record.status).toLowerCase() === 'present' ? 'blue' : String(record.status).toLowerCase() === 'late' ? 'violet' : 'cyan'}`}><CalendarCheck size={13} /></span><div><b>{student?.name || `Student #${record.student_id}`}</b><small>{record.status || 'Recorded'} {'\u00b7'} {record.attendance_date || 'Date not set'}</small></div><time>{String(record.status || '\u2014').slice(0, 1)}</time></div>; }) : <p className="ct-preview-empty">{loading ? 'Loading attendance...' : 'No attendance records yet.'}</p>}</article></div>
+        <article className="ct-preview-students"><div className="ct-preview-card-heading"><div><b>Recently added students</b><small>From your student records</small></div><button onClick={() => onNavigate('/students')}>View all <ArrowUpRight size={12} /></button></div><div className="ct-preview-student-row ct-preview-student-label"><span>STUDENT</span><span>DEPARTMENT</span><span>STATUS</span></div>{previewStudents.length ? previewStudents.map((student) => { const department = data.department.find((item) => String(item.dept_id) === String(student.dept_id)); const initials = student.name?.split(' ').map((part) => part[0]).join('').slice(0, 2) || 'ST'; return <div className="ct-preview-student-row" key={student.student_id}><span><i className="ct-student-avatar">{initials}</i><b>{student.name || 'Student record'}</b></span><span>{department?.dept_name || 'Unassigned'}</span><em>{student.status || 'Registered'}</em></div>; }) : <p className="ct-preview-empty">{loading ? 'Loading student records...' : 'No student records yet.'}</p>}</article>
+        <p className="ct-preview-disclaimer">{loadErrors.student || loadErrors.department ? 'Some collections could not be reached. Use the workspace retry action to refresh.' : 'This preview reflects the records currently stored for your campus.'}</p></div></div></section>
+    <section className="landing-about ct-about ct-reveal" id="about"><div className="landing-about-icon"><LayoutDashboard size={24} /></div><div><div className="section-kicker">ABOUT CAMPUSFLOW</div><h2>College administration, brought into one platform.</h2><p>CampusFlow connects student and faculty records, attendance, courses, and other academic operations through a connected workspace. Records remain connected to your configured data source.</p></div><button className="landing-secondary" onClick={onExplore}>Explore the workspace <ArrowUpRight size={15} /></button></section>
+    <section className="ct-why ct-reveal" aria-labelledby="why-title"><div className="ct-why-copy"><div className="section-kicker">WHY CAMPUSFLOW</div><h2 id="why-title">A calmer way to run the day-to-day.</h2><p>Clear records and connected workflows help campus teams spend less time switching between tasks.</p></div><div className="ct-benefits"><article><span><Search size={18} /></span><b>Find the full picture</b><p>Keep records organized across the modules your team already uses.</p></article><article><span><Activity size={18} /></span><b>See what needs attention</b><p>Use current records and academic dates to guide the next step.</p></article><article><span><CircleHelp size={18} /></span><b>Keep work connected</b><p>Use one workspace for student, faculty, and academic operations.</p></article></div></section><section className="ct-final-cta ct-reveal"><div><span className="section-kicker">READY WHEN YOU ARE</span><h2>Bring your campus work into focus.</h2><p>Explore the CampusFlow workspace built around your institution's records.</p></div><button className="landing-primary" onClick={onExplore}>Get Started <ArrowUpRight size={16} /></button></section><section className="landing-contact ct-contact ct-reveal" id="contact"><div><div className="section-kicker">CONTACT</div><h2>Let’s make campus operations simpler.</h2><p>For access or institution-specific questions, contact your college administrator. Official contact details have not been configured for this installation.</p></div></section>
+    <footer className="landing-footer ct-footer"><a className="landing-footer-brand ct-footer-brand" href="#home">Campus<span>Flow</span></a><span>College management, connected.</span><nav aria-label="Footer navigation"><a href="#home">Home</a><a href="#features">Features</a><a href="#academics">Academics</a><a href="#community">Campus life</a><a href="#about">About</a><a href="#contact">Contact</a><button onClick={onLogin}>Login</button></nav><small>Contact: institution details to be configured · © {new Date().getFullYear()} CampusFlow</small></footer>
+    {demoOpen && <div className="ct-demo-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDemoOpen(false); }}><section className="ct-demo-modal" role="dialog" aria-modal="true" aria-labelledby="ct-demo-title"><header><div><span className="section-kicker">PRODUCT PREVIEW</span><h2 id="ct-demo-title">A clearer view of campus.</h2></div><button aria-label="Close demo preview" onClick={() => setDemoOpen(false)}><X size={19} /></button></header><div className="ct-demo-screen"><aside><span className="ct-demo-logo"><GraduationCap size={17} /></span><i /><i /><i /><i /></aside><div className="ct-demo-content"><div className="ct-demo-greeting"><span><small>WORKSPACE OVERVIEW</small><b>Your campus, in sync.</b></span><span className="ct-demo-chip">LIVE VIEW</span></div><div className="ct-demo-metrics"><span><small>Students</small><b>{loading ? '\u2014' : data.student.length.toLocaleString()}</b></span><span><small>Faculty</small><b>{loading ? '\u2014' : data.faculty.length.toLocaleString()}</b></span><span><small>Courses</small><b>{loading ? '\u2014' : data.course.length.toLocaleString()}</b></span></div><div className="ct-demo-chart"><div><b>Enrollment by department</b><small>Current student records</small></div><div className="ct-demo-bars">{departmentCounts.slice(0, 7).map((department, index) => <i key={department.dept_id} className={`bar-${index % 4}`} title={`${department.dept_name}: ${department.count} students`} style={{ height: `${Math.max(4, (department.count / maxDepartmentCount) * 100)}%` }} />)}</div></div></div></div><p className="ct-demo-disclaimer">Preview values come from your connected campus records.</p></section></div>}  </main>;
 }
 
-function AdminAccessPage({ mode, onHome, onDashboard, onLogin }) {
+function AdminAccessPage({ mode, onHome, onLogin }) {
   const isLogin = mode === 'login';
-  return <main className="ct-login-page"><a className="landing-brand ct-brand" href="/" onClick={(event) => { event.preventDefault(); onHome(); }} aria-label="Campus Tour home"><span className="landing-brand-mark"><GraduationCap size={22} /></span><span>Campus <b>Tour</b><small>COLLEGE MANAGEMENT</small></span></a><section className="ct-login-card"><span className="ct-login-icon"><LayoutDashboard size={22} /></span><div className="section-kicker">{isLogin ? 'ADMINISTRATOR LOGIN' : 'REGISTER'}</div><h1>{isLogin ? 'Welcome to your campus workspace.' : 'Campus Tour accounts are not available yet.'}</h1><p>This project’s frontend is connected to a configurable records API, but no login, registration, or Django authentication endpoint is configured here. {isLogin ? 'Admin access cannot be verified by this page.' : 'Account creation cannot be completed until an authentication service is connected.'}</p><div className="ct-login-notice"><AlertCircle size={17} /><span>Connect your institution’s authentication service before using this application with protected data.</span></div>{isLogin && <button className="landing-primary" onClick={onDashboard}>Continue to admin workspace <ArrowUpRight size={16} /></button>}{!isLogin && <button className="landing-primary" onClick={onLogin}>Go to admin login <ArrowUpRight size={16} /></button>}<button className="ct-back-link" onClick={onHome}>Return to Campus Tour</button></section><small className="ct-login-foot">Campus Tour · Administrator portal</small></main>;
+  return <main className="ct-login-page"><a className="landing-brand ct-brand" href="/" onClick={(event) => { event.preventDefault(); onHome(); }} aria-label="CampusFlow home"><span className="landing-brand-mark"><GraduationCap size={22} /></span><span>Campus<b>Flow</b><small>COLLEGE MANAGEMENT</small></span></a><section className="ct-login-card"><span className="ct-login-icon"><LayoutDashboard size={22} /></span><div className="section-kicker">{isLogin ? 'ADMINISTRATOR LOGIN' : 'REGISTER'}</div><h1>{isLogin ? 'Welcome to your campus workspace.' : 'CampusFlow accounts are not available yet.'}</h1><p>This project’s frontend is connected to a configurable records API, but no login, registration, or Django authentication endpoint is configured here. {isLogin ? 'Admin access cannot be verified by this page.' : 'Account creation cannot be completed until an authentication service is connected.'}</p><div className="ct-login-notice"><AlertCircle size={17} /><span>Connect your institution’s authentication service before using this application with protected data.</span></div>{!isLogin && <button className="landing-primary" onClick={onLogin}>Go to admin login <ArrowUpRight size={16} /></button>}<button className="ct-back-link" onClick={onHome}>Return to CampusFlow</button></section><small className="ct-login-foot">CampusFlow · Administrator portal</small></main>;
 }
 
 function Dashboard({ data, dashboard, activity, loading, loadErrors, onRetry, navigate, openAdd }) {
@@ -265,8 +369,8 @@ function Dashboard({ data, dashboard, activity, loading, loadErrors, onRetry, na
   const attendanceRate = attendanceEntries.length ? Math.round((presentEntries / attendanceEntries.length) * 100) : null;
   const stats = [
     { label: 'Total students', value: dashboard.totalStudents, detail: 'Current student records', icon: GraduationCap, key: 'student', color: 'teal' },
-    { label: 'Active students', value: explicitStatuses.length ? activeStudents : '—', detail: explicitStatuses.length ? 'Active or enrolled status' : 'Status data unavailable', icon: Users, key: 'student', color: 'blue' },
-    { label: 'Total courses', value: dashboard.totalCourses, detail: 'Current course records', icon: BookOpen, key: 'course', color: 'gold' },
+    { label: 'Faculty members', value: dashboard.totalFaculty, detail: 'Current faculty records', icon: Users, key: 'faculty', color: 'blue' },
+    { label: 'Academic programs', value: dashboard.totalCourses, detail: 'Current course records', icon: BookOpen, key: 'course', color: 'gold' },
     { label: 'Attendance rate', value: attendanceRate === null ? '—' : `${attendanceRate}%`, detail: attendanceEntries.length ? `${presentEntries} present of ${attendanceEntries.length} records` : 'No attendance records', icon: CalendarCheck, key: 'attendance', color: 'slate' },
   ];
   const hasErrors = Object.keys(loadErrors).length > 0;
@@ -320,7 +424,7 @@ function ModulePage({ current, rows, data, query, setQuery, loading, error, onRe
 
 function LoadingState({ label }) { return <div className="loading-state" role="status"><span className="loading-spinner" />{label}</div>; }
 function ErrorState({ message, onRetry }) { return <div className="data-error-state" role="alert"><AlertCircle size={20} /><b>Records could not be loaded</b><span>{message}</span><button className="secondary" onClick={onRetry}>Try again</button></div>; }
-function Footer() { return <div className="footer-note">Campus Tour College Management <span>â€¢</span> {SEED_DATA_ENABLED ? 'Sample data Â· saved in this browser' : 'Live data Â· connected to backend API'}</div>; }
+function Footer() { return <div className="footer-note">CampusFlow College Management <span>â€¢</span> {SEED_DATA_ENABLED ? 'Sample data Â· saved in this browser' : 'Live data Â· connected to backend API'}</div>; }
 
 function NotFound({ onHome, onBack }) {
   return <main className="not-found-page"><div className="not-found-card"><div className="not-found-mark"><GraduationCap size={24} /></div><div className="not-found-code">404</div><h1>We couldnâ€™t find that page</h1><p>The page may have moved, or the address may be incorrect. Head back to your workspace to continue.</p><div className="not-found-actions"><button className="secondary" onClick={onBack}><ArrowLeft size={16} /> Go back</button><button className="primary" onClick={onHome}><Home size={16} /> Go to dashboard</button></div><div className="not-found-brand">Campus<span>Tour</span> <i>Â·</i> College Management</div></div></main>;

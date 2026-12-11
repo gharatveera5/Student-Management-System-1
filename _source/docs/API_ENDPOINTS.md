@@ -1,12 +1,12 @@
-# SMS API Endpoint Contract (Documentation Only)
+# SMS Demo API Endpoint Contract
 
-The frontend uses these routes when `VITE_USE_SEED_DATA=false`. No API server is included or started in this repository.
+The included Express API implements these routes for the SQLite demo store. Start it with `npm run server` or start both frontend and API with `npm run dev:all`.
 
 Base URL: `VITE_API_BASE_URL` (default: `http://localhost:5000/api`)
 
 Collection `GET` responses must be a JSON array or an object with a `records` or `items` array. Mutations use JSON `POST` to the collection, `PUT` to the item, and `DELETE` to the item. Standard `{ "success": true, "data": ... }` response wrappers are supported. For cross-origin deployments, configure the backend to allow requests from the frontend origin.
 
-| Database table | Collection endpoint | Item endpoint | Planned operations |
+| Collection | Collection endpoint | Item endpoint | Supported operations |
 |---|---|---|---|
 | DEPARTMENT | `/departments` | `/departments/:dept_id` | GET, POST, PUT, DELETE |
 | student | `/students` | `/students/:student_id` | GET, POST, PUT, DELETE |
@@ -23,7 +23,11 @@ Collection `GET` responses must be a JSON array or an object with a `records` or
 | Assignment | `/assignments` | `/assignments/:assignment_id` | GET, POST, PUT, DELETE |
 | Hostel | `/hostels` | `/hostels/:hostel_id` | GET, POST, PUT, DELETE |
 
-## Example future request
+## Health check
+
+`GET /api/health` returns `{ "success": true, "data": { "status": "ok", "database": "sqlite" } }`.
+
+## Create request example
 
 `POST /api/students`
 

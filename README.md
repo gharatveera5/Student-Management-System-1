@@ -1,33 +1,39 @@
-# Student Management System (Frontend Only)
+# CampusFlow College Management Demo
 
 ## Requirements
-- Node.js 20.19+ or 22.12+ (required by Vite 8)
-- VS Code (optional)
 
-## Run the project
-1. Extract `sms-frontend.zip`.
-2. Open the `sms-frontend` folder in VS Code.
-3. Open Terminal > New Terminal.
-4. Copy `.env.example` to `.env.local` to start with demo records. Set `VITE_USE_SEED_DATA=true` for the demo store, or `false` to load data from the backend API configured by `VITE_API_BASE_URL`.
-5. Run:
+- Node.js 22.12+ (required by the one-command frontend/backend launcher)
+
+## Run the demo
+
+1. Install dependencies:
    ```bash
    npm install
-   npm run dev
    ```
-6. Open the local URL printed in the terminal (usually http://localhost:5173).
+2. Copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`). The included values configure the local API URL, backend mode, and CORS origin.
+3. Start the frontend and API together:
+   ```bash
+   npm run dev:all
+   ```
+4. Open the frontend URL printed by Vite (usually `http://localhost:5173`). The API runs at `http://localhost:5000/api` and creates its SQLite database on first startup.
 
-## Deploy to Vercel
-Import this repository into Vercel and keep the project root set to the repository root. The included `vercel.json` runs `npm ci`, builds with `npm run build`, and serves the generated `dist` directory. Use Node.js 20.19+ or 22.12+ in the Vercel project settings.
+You can also run `npm run server` and `npm run dev` in separate terminals. SQLite data is stored in `backend/data/campusflow.sqlite` and remains between restarts. Starter records are inserted only when their IDs are missing, so edits are preserved.
 
-Set `VITE_USE_SEED_DATA` and `VITE_API_BASE_URL` in Vercel's Environment Variables. Use `VITE_USE_SEED_DATA=true` only for a demo deployment. Set it to `false` for a backend deployment and point `VITE_API_BASE_URL` to the API base URL. Vite exposes these values in browser code, so only put public configuration there; never put secrets in `VITE_*` variables. When seed data is disabled, the app uses the API and displays backend errors or empty states without falling back to demo records.
+The API allows local Vite origins by default. For another frontend origin, set `FRONTEND_ORIGIN` to a comma-separated list before starting the server. Set `DATABASE_FILE` to use a different SQLite file path.
+
+The demo starts with 25 students across five departments, seven courses, 12 faculty members, and 75 attendance entries. Dashboard cards and charts use collections loaded from the database. All dashboard collections support persistent CRUD so the existing sections remain usable.
+
+## Deployment
+
+The frontend can be deployed separately, but the API must run on a Node host with a persistent disk for SQLite. Set `VITE_USE_SEED_DATA=false` and set `VITE_API_BASE_URL` to the public API base URL ending in `/api` in the frontend build environment. Set the backend's `FRONTEND_ORIGIN` to the frontend origin. Keep secrets on the backend; Vite exposes `VITE_*` values in browser code.
 
 ## Features
-- React + Vite responsive dashboard.
-- Modules based on your SQL tables: Department, Student, Faculty, Course, Subjects, Classroom, Enrollment, Fees, Examination, Result, Library, Attendance, Assignment and Hostel.
-- Add, edit, delete and search records.
-- Export each module's visible records to CSV.
-- Optional sample data for students, departments, faculty and courses.
-- Browser LocalStorage is used only in seed-data mode; backend mode reads and writes through the configured API.
 
-## Important
-This repository contains the frontend only; it does not include a backend server or connect directly to MySQL. In seed-data mode, sample records and changes are saved only in the current browser. In backend mode, configure a compatible API server and its CORS policy. Foreign-key values are entered manually, and database constraints remain the backend's responsibility.
+- React + Vite responsive dashboard; the existing UI is unchanged.
+- Departments, students, faculty, courses, attendance, and the other existing management collections.
+- Add, edit, delete, search, CSV export, and JSON backup.
+- SQLite persistence for demo records.
+
+## Demo scope
+
+This is a local college demo backed by SQLite. It does not connect to MySQL and does not include authentication. The API supports the dashboard's existing CRUD screens.
