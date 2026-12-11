@@ -271,4 +271,6 @@ body:has(.app-shell){min-width:320px;background:radial-gradient(ellipse at 88% 4
 body:has(.ct-landing){margin:0;padding:0;background:#090e1c}
 .ct-landing{width:100%;max-width:none;min-height:100vh;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
 .ct-nav{border-radius:0}
+.ct-academics,.ct-community,.ct-dashboard-preview{width:100%;max-width:none;margin:0}
+@media(min-width:851px){.ct-about,.ct-why,.ct-final-cta,.ct-contact,.ct-footer{max-width:none;margin-left:clamp(24px,5vw,70px);margin-right:clamp(24px,5vw,70px)}}
 
