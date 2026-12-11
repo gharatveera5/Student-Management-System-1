@@ -272,6 +272,8 @@ body:has(.ct-landing){margin:0;padding:0;background:#090e1c}
 .ct-landing{width:100%;max-width:none;min-height:100vh;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
 .ct-nav{border-radius:0}
 .ct-academics,.ct-community,.ct-dashboard-preview{width:100%;max-width:none;margin:0}
-.ct-features .ct-features-masked-heading{margin:7px 0 5px;font-family:'Space Grotesk',sans-serif;color:#dbe7ff}
+.ct-features .landing-section-intro{margin-inline:auto;text-align:center}
+.ct-features .ct-features-masked-heading{max-width:680px;margin:7px auto 5px;font-family:'Space Grotesk',sans-serif;color:#dbe7ff}
+.ct-features .landing-section-intro p{margin-inline:auto}
 @media(min-width:851px){.ct-about,.ct-why,.ct-final-cta,.ct-contact,.ct-footer{max-width:none;margin-left:clamp(24px,5vw,70px);margin-right:clamp(24px,5vw,70px)}}
 
