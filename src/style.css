@@ -253,7 +253,7 @@ body:has(.app-shell){min-width:320px;background:radial-gradient(ellipse at 88% 4
 @media(max-width:760px){.ct-community-stack{height:380px;border-radius:18px}.ct-stack-card.scroll-stack-card{height:210px;padding:19px 18px;border-radius:18px}.ct-stack-card p{font-size:11px}}
 .ct-final-cta{border-color:#93a7ff33;background:linear-gradient(125deg,#0c1428,#152142);box-shadow:0 22px 54px #060b1a2b}
 .ct-final-cta .section-kicker{color:#8ad9e6}
-.ct-final-cta h2{color:#f5f7ff}
+.ct-final-cta h2{color:#f5f7ff;font-weight:700}
 .ct-final-cta p{color:#b9c6e2}
 .ct-final-cta-copy{flex:1;width:100%;min-width:0;max-width:780px}
 .ct-final-cta .ct-masked-heading{margin:10px 0 12px;font-family:'Space Grotesk',sans-serif;color:#dbe7ff}
