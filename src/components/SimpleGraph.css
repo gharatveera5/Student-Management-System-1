@@ -1,0 +1,92 @@
+.simple-graph {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.simple-graph__readout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  font-size: 11px;
+}
+
+.simple-graph__label {
+  color: #8b9ab8;
+  font-weight: 500;
+}
+
+.simple-graph__value {
+  color: #f0f4ff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.simple-graph__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.simple-graph__delta.is-up {
+  background: rgba(80, 221, 185, 0.14);
+  color: #6ee7c6;
+}
+
+.simple-graph__delta.is-down {
+  background: rgba(250, 120, 150, 0.14);
+  color: #ff94ac;
+}
+
+.simple-graph__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.simple-graph__grid-line {
+  stroke: rgba(180, 198, 255, 0.14);
+}
+
+.simple-graph__cursor {
+  stroke: rgba(126, 226, 240, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.simple-graph__axis-text,
+.simple-graph__x-text {
+  fill: #7f90b0;
+  font-size: 9.5px;
+  font-family: 'DM Sans', sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.simple-graph__hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.simple-graph__hit:focus-visible + .simple-graph__x-text {
+  fill: #8ee6f5;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simple-graph__line,
+  .simple-graph__area,
+  .simple-graph__dot {
+    transition: none !important;
+  }
+}
