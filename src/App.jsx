@@ -441,12 +441,58 @@ function Dashboard({ data, dashboard, activity, loading, loadErrors, onRetry, na
     <Footer />
   </>;
 }
+const DEPARTMENT_FALLBACK_PHOTOS = [
+  '/images/dept-cs.jpg',
+  '/images/campus-workspace.jpg',
+  '/images/campus-traditions.jpg',
+  '/images/campus-clubs.jpg',
+  '/images/campus-collab.jpg',
+];
+
+function departmentPhotoFor(name = '', index = 0) {
+  const lower = String(name).toLowerCase();
+  if (/computer|software|ai|data|cs\b/.test(lower)) return '/images/dept-cs.jpg';
+  if (/information|it\b|cloud|cyber|network/.test(lower)) return '/images/campus-workspace.jpg';
+  if (/civil|arch|struct/.test(lower)) return '/images/campus-traditions.jpg';
+  if (/mech|robot|auto|elec/.test(lower)) return '/images/campus-clubs.jpg';
+  if (/bus|mgmt|admin|comm|fin/.test(lower)) return '/images/campus-collab.jpg';
+  return DEPARTMENT_FALLBACK_PHOTOS[index % DEPARTMENT_FALLBACK_PHOTOS.length];
+}
+
 function ModulePage({ current, rows, data, query, setQuery, loading, error, onRetry, operationPending, openAdd, openEdit, remove, exportCSV }) {
   const [departmentFilter, setDepartmentFilter] = useState('');
   useEffect(() => setDepartmentFilter(''), [current.key]);
   const visibleRows = current.key === 'student' && departmentFilter ? rows.filter((row) => String(row.dept_id) === departmentFilter) : rows;
   return <>
     <div className="page-heading"><div><div className="eyebrow">MANAGEMENT / {current.table}</div><h1>{current.label}</h1><p>View and manage all {current.label.toLowerCase()} records.</p></div><button className="primary" disabled={loading || Boolean(error) || operationPending} onClick={openAdd}><Plus size={17} /> Add {current.label.replace(/s$/, '')}</button></div>
+    {current.key === 'department' && !loading && !error && visibleRows.length > 0 && (
+      <section className="dept-photo-grid" aria-label="Department campus gallery">
+        {visibleRows.map((department, index) => {
+          const liveStudents = data.student.filter((student) => String(student.dept_id) === String(department.dept_id)).length;
+          const studentTotal = liveStudents || department.total_students || 0;
+          const liveFaculty = data.faculty.filter((member) => String(member.dept_id) === String(department.dept_id)).length;
+          const facultyTotal = liveFaculty || department.total_faculty || 0;
+          return (
+            <article className="dept-photo-card" key={department.dept_id ?? index}>
+              <div className="dept-photo-media">
+                <img src={departmentPhotoFor(department.dept_name, index)} alt={`${department.dept_name} campus facility`} loading="lazy" />
+                <div className="dept-photo-overlay" />
+                <span className="dept-photo-badge">DEPT #{department.dept_id}</span>
+                <i className={`dept-photo-crest mark-${index % 4}`}><DepartmentCrest index={index} size={15} /></i>
+              </div>
+              <div className="dept-photo-body">
+                <h3>{department.dept_name}</h3>
+                <p>{department.hod_name ? `Head: ${department.hod_name}` : 'Academic department'}</p>
+                <div className="dept-photo-meta">
+                  <span>{studentTotal} student{studentTotal === 1 ? '' : 's'} · {facultyTotal} faculty</span>
+                  <button type="button" disabled={operationPending} onClick={() => openEdit(department)}>Edit</button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    )}
     <div className="panel records-panel"><div className="records-toolbar"><div className="record-count"><b>{loading ? 'â€¦' : visibleRows.length}</b> records <span>Â·</span> {current.table}</div><div className="toolbar-right"><div className="search-records"><Search size={16} /><input aria-label={`Search ${current.label}`} placeholder={`Search ${current.label.toLowerCase()}...`} value={query} onChange={(event) => setQuery(event.target.value)} />{query && <button className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}><X size={14} /></button>}</div>{current.key === 'student' && <select className="student-department-filter" aria-label="Filter students by department" value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)}><option value="">All departments</option>{data.department.map((department) => <option key={department.dept_id} value={String(department.dept_id)}>{department.dept_name}</option>)}</select>}<button className="secondary" disabled={loading || Boolean(error)} onClick={exportCSV}><Download size={16} /> Export CSV</button></div></div>
       <div className="table-wrap">{loading ? <LoadingState label={`Loading ${current.label.toLowerCase()}â€¦`} /> : error ? <ErrorState message={error} onRetry={onRetry} /> : <table><thead><tr>{current.fields.map((field) => <th key={field[0]}>{field[1].toUpperCase()}</th>)}<th className="actions-head">ACTIONS</th></tr></thead><tbody>{visibleRows.map((row) => <tr key={row[current.fields[0][0]]}>{current.fields.map((field) => <td key={field[0]}>{['fees_paid', 'status', 'hostel_status', 'return_status'].includes(field[0]) ? <span className={`status ${['yes', 'present', 'active', 'submitted'].includes(String(row[field[0]]).toLowerCase()) ? 'good' : 'pending'}`}>{row[field[0]] || 'â€”'}</span> : row[field[0]] ?? 'â€”'}</td>)}<td><div className="row-actions"><button title="Edit record" aria-label="Edit record" disabled={operationPending} onClick={() => openEdit(row)}><Pencil size={15} /></button><button title="Delete record" aria-label="Delete record" disabled={operationPending} onClick={() => remove(row)}><Trash2 size={15} /></button></div></td></tr>)}{!visibleRows.length && <tr><td colSpan={current.fields.length + 1} className="empty"><div className="empty-icon"><Search size={22} /></div><b>{query || departmentFilter ? 'No matching records' : 'No records yet'}</b><span>{query || departmentFilter ? 'Try changing your search or department filter.' : 'Add a record to get started.'}</span></td></tr>}</tbody></table>}</div>
       {!loading && !error && <div className="table-footer">Showing <b>{visibleRows.length}</b> of <b>{(data[current.key] || []).length}</b> records <span>{SEED_DATA_ENABLED ? 'Demo data saved in this browser' : 'Connected to backend API'}</span></div>}</div>

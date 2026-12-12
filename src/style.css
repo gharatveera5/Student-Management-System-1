@@ -287,5 +287,24 @@ body:has(.ct-landing){margin:0;padding:0;background:#090e1c}
 @media(max-width:1000px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 150px auto}.welcome.hero-welcome .welcome-visual{height:132px}.welcome.hero-welcome .welcome-visual img{width:136px;height:132px}}
 @media(max-width:760px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 104px}.welcome.hero-welcome .welcome-visual{height:96px}.welcome.hero-welcome .welcome-visual img{width:98px;height:96px;border-radius:14px}}
 @media(max-width:460px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 84px}.welcome.hero-welcome .welcome-visual{height:80px}.welcome.hero-welcome .welcome-visual img{width:80px;height:80px;border-radius:12px}}
+.dept-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px;margin-bottom:18px}
+.dept-photo-card{overflow:hidden;border:1px solid #dce7ff1c;border-radius:16px;background:linear-gradient(145deg,#121c30,#0e1728);color:#edf2ff;box-shadow:0 14px 36px #060b1a24,inset 0 1px #ffffff09;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.dept-photo-card:hover{transform:translateY(-3px);border-color:#7e92ff55;box-shadow:0 20px 44px #060b1a36}
+.dept-photo-media{position:relative;height:142px;overflow:hidden;background:#0a1122}
+.dept-photo-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.dept-photo-card:hover .dept-photo-media img{transform:scale(1.05)}
+.dept-photo-overlay{position:absolute;inset:0;background:linear-gradient(180deg,#080e1d18 15%,#0b1224cc 100%);pointer-events:none}
+.dept-photo-badge{position:absolute;top:11px;left:11px;padding:4px 9px;border:1px solid #d4e0ff2c;border-radius:999px;background:#0b1224bf;backdrop-filter:blur(8px);color:#dbe6ff;font-size:9px;font-weight:700;letter-spacing:.7px}
+.dept-photo-crest{position:absolute;top:10px;right:11px;display:grid;place-items:center;width:30px;height:30px;border:1px solid #d4e0ff2c;border-radius:9px;background:#0b1224c4;backdrop-filter:blur(8px);color:#8be4f0;font-style:normal}
+.dept-photo-crest.mark-1{color:#b6beff}
+.dept-photo-crest.mark-2{color:#f1ca7d}
+.dept-photo-crest.mark-3{color:#d4a6f4}
+.dept-photo-body{padding:15px 16px 14px}
+.dept-photo-body h3{margin:0;font:600 15px/1.25 'Space Grotesk',sans-serif;color:#f2f5ff;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dept-photo-body p{margin:5px 0 0;color:#98a7c4;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dept-photo-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #dce7ff14;font-size:10px;color:#aebce0}
+.dept-photo-meta button{padding:4px 10px;border:1px solid #dce7ff26;border-radius:999px;background:#ffffff0c;color:#e6eeff;font-size:10px;font-weight:600;transition:background .16s,border-color .16s}
+.dept-photo-meta button:hover:not(:disabled){background:#6178ff28;border-color:#93a6ff66}
+@media(max-width:600px){.dept-photo-grid{grid-template-columns:1fr;gap:12px}.dept-photo-media{height:132px}}
 @media(max-width:520px){.ct-stack-thumb{width:60px;height:60px;border-radius:11px}}
 
