@@ -287,7 +287,7 @@ body:has(.ct-landing){margin:0;padding:0;background:#090e1c}
 @media(max-width:1000px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 150px auto}.welcome.hero-welcome .welcome-visual{height:132px}.welcome.hero-welcome .welcome-visual img{width:136px;height:132px}}
 @media(max-width:760px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 104px}.welcome.hero-welcome .welcome-visual{height:96px}.welcome.hero-welcome .welcome-visual img{width:98px;height:96px;border-radius:14px}}
 @media(max-width:460px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 84px}.welcome.hero-welcome .welcome-visual{height:80px}.welcome.hero-welcome .welcome-visual img{width:80px;height:80px;border-radius:12px}}
-.dept-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px;margin-bottom:18px}
+.dept-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px;margin:18px 0 0}
 .dept-photo-card{overflow:hidden;border:1px solid #dce7ff1c;border-radius:16px;background:linear-gradient(145deg,#121c30,#0e1728);color:#edf2ff;box-shadow:0 14px 36px #060b1a24,inset 0 1px #ffffff09;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
 .dept-photo-card:hover{transform:translateY(-3px);border-color:#7e92ff55;box-shadow:0 20px 44px #060b1a36}
 .dept-photo-media{position:relative;height:142px;overflow:hidden;background:#0a1122}
