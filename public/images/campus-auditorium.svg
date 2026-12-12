@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="auWall" x1="400" y1="0" x2="400" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1024" />
+      <stop offset="60%" stop-color="#191f48" />
+      <stop offset="100%" stop-color="#0e142a" />
+    </linearGradient>
+    <radialGradient id="auSpot" cx="400" cy="180" r="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe2a3" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#697bff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#697bff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="auStage" x1="400" y1="270" x2="400" y2="355" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c3572" />
+      <stop offset="100%" stop-color="#141a38" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#auWall)" />
+  <!-- Acoustic ceiling arcs -->
+  <path d="M40 70 Q400 10 760 70" stroke="#7c8fff" stroke-opacity="0.25" stroke-width="14" stroke-linecap="round" />
+  <path d="M90 112 Q400 60 710 112" stroke="#5ee4f6" stroke-opacity="0.2" stroke-width="10" stroke-linecap="round" />
+  <!-- Spotlight cones -->
+  <polygon points="270,55 190,320 420,320" fill="#7ceeff" fill-opacity="0.08" />
+  <polygon points="530,55 380,320 610,320" fill="#b778ec" fill-opacity="0.09" />
+  <polygon points="400,45 270,320 530,320" fill="url(#auSpot)" />
+  <!-- Stage & backdrop screen -->
+  <rect x="175" y="135" width="450" height="145" rx="14" fill="#0d1532" stroke="#859eff" stroke-opacity="0.35" stroke-width="2" />
+  <ellipse cx="400" cy="208" rx="160" ry="44" fill="#5369f4" fill-opacity="0.18" />
+  <path d="M240 220 C300 165, 360 250, 420 190 C475 135, 520 225, 560 185" stroke="#6ee7f7" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Stage floor -->
+  <polygon points="110,280 690,280 760,342 40,342" fill="url(#auStage)" />
+  <line x1="110" y1="280" x2="690" y2="280" stroke="#8be4f0" stroke-opacity="0.55" stroke-width="2" />
+  <!-- Podium -->
+  <rect x="384" y="236" width="32" height="52" rx="4" fill="#232d63" stroke="#9eb3ff" stroke-opacity="0.45" />
+  <rect x="376" y="232" width="48" height="8" rx="3" fill="#6ee7f7" fill-opacity="0.8" />
+  <!-- Tiered auditorium seating rows -->
+  <g fill="#262c5f" stroke="#7588e8" stroke-opacity="0.22">
+    <path d="M60 362 Q400 338 740 362 L756 392 Q400 368 44 392 Z" />
+    <path d="M30 408 Q400 382 770 408 L786 442 Q400 416 14 442 Z" />
+    <path d="M0 460 Q400 432 800 460 L800 520 L0 520 Z" fill="#1b2048" />
+  </g>
+  <!-- Warm aisle lights -->
+  <g fill="#f7cb77">
+    <circle cx="240" cy="374" r="3" /><circle cx="560" cy="374" r="3" />
+    <circle cx="220" cy="422" r="3.5" /><circle cx="580" cy="422" r="3.5" />
+    <circle cx="195" cy="474" r="4" /><circle cx="605" cy="474" r="4" />
+  </g>
+</svg>

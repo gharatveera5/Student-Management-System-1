@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="sgSky" x1="0" y1="0" x2="800" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1228" />
+      <stop offset="55%" stop-color="#192858" />
+      <stop offset="100%" stop-color="#223e6d" />
+    </linearGradient>
+    <radialGradient id="sgLightL" cx="190" cy="110" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7ceeff" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#7ceeff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="sgLightR" cx="610" cy="110" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sgTrack" x1="400" y1="260" x2="400" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b44b49" />
+      <stop offset="100%" stop-color="#782d35" />
+    </linearGradient>
+    <linearGradient id="sgTurf" x1="400" y1="285" x2="400" y2="495" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d6e63" />
+      <stop offset="100%" stop-color="#134b46" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#sgSky)" />
+  <rect width="800" height="360" fill="url(#sgLightL)" />
+  <rect width="800" height="360" fill="url(#sgLightR)" />
+  <!-- Stadium horizon stands -->
+  <path d="M0 245 Q400 205 800 245 L800 320 L0 320 Z" fill="#101a38" />
+  <path d="M40 250 Q400 218 760 250 L760 278 Q400 248 40 278 Z" fill="#1b2b59" />
+  <path d="M90 236 Q400 212 710 236" stroke="#5ee4f6" stroke-opacity="0.35" stroke-width="2" />
+  <!-- Floodlight towers -->
+  <g stroke="#8aa4e8" stroke-width="4" stroke-linecap="round">
+    <line x1="175" y1="238" x2="188" y2="112" />
+    <line x1="625" y1="238" x2="612" y2="112" />
+  </g>
+  <rect x="160" y="96" width="56" height="22" rx="6" fill="#1e2d5c" stroke="#7ceeff" stroke-opacity="0.65" />
+  <rect x="584" y="96" width="56" height="22" rx="6" fill="#1e2d5c" stroke="#a78bfa" stroke-opacity="0.65" />
+  <g fill="#e6fbff">
+    <circle cx="174" cy="107" r="4" /><circle cx="188" cy="107" r="4" /><circle cx="202" cy="107" r="4" />
+    <circle cx="598" cy="107" r="4" /><circle cx="612" cy="107" r="4" /><circle cx="626" cy="107" r="4" />
+  </g>
+  <!-- Running track & infield -->
+  <ellipse cx="400" cy="405" rx="450" ry="135" fill="url(#sgTrack)" />
+  <ellipse cx="400" cy="405" rx="420" ry="120" fill="none" stroke="#ffd8c7" stroke-opacity="0.32" stroke-width="2" />
+  <ellipse cx="400" cy="405" rx="392" ry="105" fill="none" stroke="#ffd8c7" stroke-opacity="0.28" stroke-width="2" />
+  <ellipse cx="400" cy="405" rx="362" ry="90" fill="none" stroke="#ffd8c7" stroke-opacity="0.28" stroke-width="2" />
+  <ellipse cx="400" cy="405" rx="330" ry="74" fill="url(#sgTurf)" stroke="#c8fff0" stroke-opacity="0.5" stroke-width="2.5" />
+  <!-- Track lanes in foreground -->
+  <path d="M295 478 L270 520 M345 480 L330 520 M395 481 L392 520 M445 480 L455 520" stroke="#ffe7dc" stroke-opacity="0.55" stroke-width="2.5" />
+  <!-- Subtle campus pavilion silhouette -->
+  <rect x="332" y="202" width="136" height="32" rx="5" fill="#15234d" stroke="#6ee7f7" stroke-opacity="0.3" />
+  <rect x="348" y="212" width="24" height="10" rx="2" fill="#f5cb78" fill-opacity="0.85" />
+  <rect x="382" y="212" width="36" height="10" rx="2" fill="#63e2f0" fill-opacity="0.7" />
+  <rect x="428" y="212" width="24" height="10" rx="2" fill="#f5cb78" fill-opacity="0.85" />
+</svg>

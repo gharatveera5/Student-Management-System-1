@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="fbSky" x1="0" y1="0" x2="800" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#091024" />
+      <stop offset="65%" stop-color="#142350" />
+      <stop offset="100%" stop-color="#1b3564" />
+    </linearGradient>
+    <linearGradient id="fbPitch" x1="400" y1="220" x2="400" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#165e53" />
+      <stop offset="100%" stop-color="#1e8065" />
+    </linearGradient>
+    <radialGradient id="fbFlood" cx="400" cy="180" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7ef2ff" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#7ef2ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#fbSky)" />
+  <rect width="800" height="420" fill="url(#fbFlood)" />
+  <!-- Background stands & floodlights -->
+  <path d="M0 198 L800 198 L800 245 L0 245 Z" fill="#0f1938" />
+  <line x1="120" y1="205" x2="132" y2="85" stroke="#85a2ea" stroke-width="4" />
+  <line x1="680" y1="205" x2="668" y2="85" stroke="#85a2ea" stroke-width="4" />
+  <rect x="106" y="72" width="52" height="18" rx="5" fill="#21356e" stroke="#7ceeff" stroke-opacity="0.7" />
+  <rect x="642" y="72" width="52" height="18" rx="5" fill="#21356e" stroke="#7ceeff" stroke-opacity="0.7" />
+  <!-- Turf pitch -->
+  <polygon points="85,235 715,235 800,520 0,520" fill="url(#fbPitch)" />
+  <!-- Alternating turf stripes -->
+  <polygon points="155,235 235,235 190,520 75,520" fill="#ffffff" fill-opacity="0.045" />
+  <polygon points="315,235 400,235 400,520 295,520" fill="#ffffff" fill-opacity="0.045" />
+  <polygon points="485,235 565,235 615,520 505,520" fill="#ffffff" fill-opacity="0.045" />
+  <!-- Pitch markings -->
+  <polygon points="105,248 695,248 775,506 25,506" fill="none" stroke="#e4fff8" stroke-opacity="0.7" stroke-width="3" />
+  <line x1="65" y1="362" x2="735" y2="362" stroke="#e4fff8" stroke-opacity="0.65" stroke-width="2.5" />
+  <ellipse cx="400" cy="362" rx="88" ry="34" fill="none" stroke="#e4fff8" stroke-opacity="0.65" stroke-width="2.5" />
+  <circle cx="400" cy="362" r="4" fill="#e4fff8" />
+  <!-- Goal frame -->
+  <path d="M312 248 L312 188 L488 188 L488 248" stroke="#f5f8ff" stroke-width="4" stroke-linejoin="round" />
+  <path d="M312 188 L330 202 L470 202 L488 188 M330 202 L330 248 M470 202 L470 248" stroke="#c8dcff" stroke-opacity="0.45" stroke-width="1.5" />
+  <!-- Football in foreground -->
+  <circle cx="400" cy="436" r="22" fill="#f7f9ff" stroke="#18274d" stroke-width="2.5" />
+  <polygon points="400,425 409,432 405,443 395,443 391,432" fill="#18274d" />
+  <path d="M400 425 L400 414 M409 432 L419 428 M405 443 L412 453 M395 443 L388 453 M391 432 L381 428" stroke="#18274d" stroke-width="2" />
+</svg>

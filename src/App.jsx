@@ -348,6 +348,35 @@ function CampusTourLanding({ onExplore, onLogin, onNavigate, data, loading, load
       </div>
     </section>
     <section className="ct-community ct-reveal" id="community" aria-labelledby="ct-community-title"><div className="ct-community-intro"><span className="section-kicker">BEYOND THE CLASSROOM</span><h2 id="ct-community-title">A campus is made by the moments between classes.</h2><p>Societies, shared projects, and campus events make room for students to learn from one another and find their people.</p><span className="ct-community-hint">Scroll the card stack to explore</span></div><div className="ct-community-stack"><ScrollStack itemDistance={72} itemStackDistance={18} stackPosition="12%" itemScale={0.04} baseScale={0.86} dimAmount={0.14} tiltAmount={2} rotationAmount={1.2} holdDistance={120} snap><ScrollStackItem itemClassName="ct-stack-card ct-stack-card-1"><div className="ct-stack-head"><span>01 / COMMUNITY</span><i><Users size={18} /></i></div><div className="ct-stack-body"><div><h3>Find your people</h3><p>Interest groups and student societies turn shared curiosity into community across every department.</p></div><img className="ct-stack-thumb" src="/images/campus-clubs.jpg" alt="Students collaborating in a campus maker lounge" loading="lazy" /></div><div className="ct-stack-meta"><span>{loading ? 'Syncing' : `${data.student.length} students`}</span><button type="button" onClick={() => onNavigate('/students')}>View students <ArrowUpRight size={13} /></button></div></ScrollStackItem><ScrollStackItem itemClassName="ct-stack-card ct-stack-card-2"><div className="ct-stack-head"><span>02 / COLLABORATION</span><i><Sparkles size={18} /></i></div><div className="ct-stack-body"><div><h3>Make something together</h3><p>Projects, workshops, and peer learning carry classroom ideas further with faculty mentorship.</p></div><img className="ct-stack-thumb" src="/images/campus-collab.jpg" alt="Students and faculty mentor around an interactive project table" loading="lazy" /></div><div className="ct-stack-meta"><span>{loading ? 'Syncing' : `${data.faculty.length} faculty`}</span><button type="button" onClick={() => onNavigate('/faculty')}>View faculty <ArrowUpRight size={13} /></button></div></ScrollStackItem><ScrollStackItem itemClassName="ct-stack-card ct-stack-card-3"><div className="ct-stack-head"><span>03 / TRADITIONS</span><i><CalendarDays size={18} /></i></div><div className="ct-stack-body"><div><h3>Take part in campus life</h3><p>Events, attendance milestones, and academic traditions keep each campus community connected.</p></div><img className="ct-stack-thumb" src="/images/campus-traditions.jpg" alt="Illuminated campus courtyard and library at dusk" loading="lazy" /></div><div className="ct-stack-meta"><span>{loading ? 'Syncing' : `${data.course.length} courses`}</span><button type="button" onClick={() => onNavigate('/courses')}>View courses <ArrowUpRight size={13} /></button></div></ScrollStackItem><ScrollStackItem itemClassName="ct-stack-card ct-stack-card-4"><div className="ct-stack-head"><span>04 / CONNECTED WORKSPACE</span><i><CampusFlowLogo size={18} /></i></div><div className="ct-stack-body"><div><h3>Everything in one place</h3><p>Move seamlessly from campus highlights into the CampusFlow workspace to manage every record.</p></div><img className="ct-stack-thumb" src="/images/campus-workspace.jpg" alt="Digital campus emblem with analytics cards" loading="lazy" /></div><div className="ct-stack-meta"><span>{loading ? 'Syncing' : `${data.department.length} departments`}</span><button type="button" onClick={() => onNavigate('/dashboard')}>Open dashboard <ArrowUpRight size={13} /></button></div></ScrollStackItem></ScrollStack></div></section>
+    <section className="ct-spaces ct-reveal" id="campus-spaces" aria-labelledby="ct-spaces-title">
+      <div className="ct-spaces-heading">
+        <div>
+          <div className="section-kicker">LIFE ACROSS CAMPUS</div>
+          <h2 id="ct-spaces-title">Spaces built for study, sport, and community.</h2>
+          <p>Explore our college grounds, sports facilities, main auditorium, and student commons.</p>
+        </div>
+        <span className="ct-live-badge"><i /> 5 CAMPUS ZONES</span>
+      </div>
+      <div className="ct-spaces-grid">
+        {[
+          { title: 'Main College Quad', tag: 'COLLEGE CAMPUS', subtitle: 'Central glass library, academic blocks, and evening courtyard.', image: '/images/campus-traditions.jpg', featured: true },
+          { title: 'Athletics & Sports Ground', tag: 'SPORTS GROUND', subtitle: '400m floodlit running track and multi-sport open arena.', image: '/images/campus-sports-ground.svg' },
+          { title: 'Football Turf', tag: 'FOOTBALL', subtitle: 'Championship turf pitch lit for inter-college tournaments.', image: '/images/campus-football.svg' },
+          { title: 'Grand Auditorium', tag: 'AUDITORIUM', subtitle: 'Tiered acoustic hall for convocations, seminars, and cultural fests.', image: '/images/campus-auditorium.svg' },
+          { title: 'Campus Canteen', tag: 'CANTEEN', subtitle: 'Warm student café, dining commons, and project hangout.', image: '/images/campus-canteen.svg' },
+        ].map((space) => (
+          <article className={`ct-space-card ${space.featured ? 'is-featured' : ''}`} key={space.title}>
+            <img src={space.image} alt={space.title} loading="lazy" />
+            <div className="ct-space-scrim" />
+            <div className="ct-space-caption">
+              <span>{space.tag}</span>
+              <h3>{space.title}</h3>
+              <p>{space.subtitle}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
         <section className="ct-dashboard-preview ct-reveal" aria-labelledby="ct-preview-title"><div className="ct-preview-heading"><div><div className="section-kicker">A CLEARER CAMPUS PICTURE</div><h2 id="ct-preview-title">Your campus, at a glance.</h2><p>The same live records power this preview and your admin workspace.</p></div><span className="ct-preview-badge"><span /> {loading ? 'SYNCING RECORDS' : 'LIVE CAMPUS DATA'}</span></div>
       <div className="ct-preview-frame"><aside className="ct-preview-sidebar"><span className="ct-preview-logo"><CampusFlowLogo size={19} /></span><span className="active"><LayoutDashboard size={16} /></span><span><Users size={16} /></span><span><BookOpen size={16} /></span><span><CalendarCheck size={16} /></span><span><Library size={16} /></span></aside><div className="ct-preview-main"><header className="ct-preview-top"><div><small>WORKSPACE OVERVIEW</small><b>Your campus, in sync.</b></div><span className="ct-preview-avatar">CF</span></header>
         <div className="ct-preview-kpis">{stats.map((stat) => { const unavailable = loading || Boolean(loadErrors[stat.errorKey]) || (stat.errorKey === 'attendance' && attendancePercent === null); return <article key={stat.label}><small>{stat.label}</small><b>{unavailable ? '\u2014' : `${stat.value.toLocaleString()}${stat.suffix}`}</b><i><Activity size={12} /> {unavailable ? 'Awaiting records' : 'Current records'}</i></article>; })}</div>
