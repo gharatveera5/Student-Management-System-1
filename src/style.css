@@ -276,4 +276,11 @@ body:has(.ct-landing){margin:0;padding:0;background:#090e1c}
 .ct-features .landing-section-intro .ct-features-masked-heading{width:100%;max-width:720px;margin:8px auto 6px;font-family:'Space Grotesk',sans-serif;color:#dbe7ff}
 .ct-features .landing-section-intro p{width:100%;max-width:580px;margin:14px auto 0;text-align:center}
 @media(min-width:851px){.ct-about,.ct-why,.ct-final-cta,.ct-contact,.ct-footer{max-width:none;margin-left:clamp(24px,5vw,70px);margin-right:clamp(24px,5vw,70px)}}
+.ct-hero .ct-hero-photo{object-fit:cover;filter:brightness(.94) saturate(1.06);opacity:1}
+.ct-stack-body{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ct-stack-body>div{min-width:0;flex:1}
+.ct-stack-thumb{width:80px;height:80px;flex:none;border-radius:14px;object-fit:cover;border:1px solid #d4e0ff2e;box-shadow:0 10px 22px #050b1c66;transition:transform .25s ease}
+.ct-stack-card:hover .ct-stack-thumb{transform:scale(1.04)}
+.welcome.hero-welcome .welcome-visual img{border-radius:16px;object-fit:cover;border:1px solid #b5c6ff30}
+@media(max-width:520px){.ct-stack-thumb{width:60px;height:60px;border-radius:11px}}
 
