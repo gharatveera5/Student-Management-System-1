@@ -281,6 +281,11 @@ body:has(.ct-landing){margin:0;padding:0;background:#090e1c}
 .ct-stack-body>div{min-width:0;flex:1}
 .ct-stack-thumb{width:80px;height:80px;flex:none;border-radius:14px;object-fit:cover;border:1px solid #d4e0ff2e;box-shadow:0 10px 22px #050b1c66;transition:transform .25s ease}
 .ct-stack-card:hover .ct-stack-thumb{transform:scale(1.04)}
-.welcome.hero-welcome .welcome-visual img{border-radius:16px;object-fit:cover;border:1px solid #b5c6ff30}
+.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 210px auto}
+.welcome.hero-welcome .welcome-visual{width:100%;max-width:none;height:154px;display:flex;align-items:center;justify-content:center}
+.welcome.hero-welcome .welcome-visual img{width:168px;height:154px;max-width:none;max-height:none;border-radius:18px;object-fit:cover;border:1px solid #b5c6ff38;box-shadow:0 14px 32px #04091b70}
+@media(max-width:1000px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 150px auto}.welcome.hero-welcome .welcome-visual{height:132px}.welcome.hero-welcome .welcome-visual img{width:136px;height:132px}}
+@media(max-width:760px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 104px}.welcome.hero-welcome .welcome-visual{height:96px}.welcome.hero-welcome .welcome-visual img{width:98px;height:96px;border-radius:14px}}
+@media(max-width:460px){.welcome.hero-welcome{grid-template-columns:minmax(0,1fr) 84px}.welcome.hero-welcome .welcome-visual{height:80px}.welcome.hero-welcome .welcome-visual img{width:80px;height:80px;border-radius:12px}}
 @media(max-width:520px){.ct-stack-thumb{width:60px;height:60px;border-radius:11px}}
 
