@@ -15,7 +15,9 @@ import ScrollStack, { ScrollStackItem } from './components/ScrollStack.jsx';
 import ColorBends from './components/ColorBends.jsx';
 import MaskedHeading from './components/MaskedHeading.jsx';
 import SimpleGraph from './components/SimpleGraph.jsx';
+import LightRays from './components/LightRays.jsx';
 import { CampusCrestSeal, CampusFlowLogo, DepartmentCrest } from './components/CampusLogos.jsx';
+import { logoutSession, setAccessToken } from './api/auth.js';
 
 const modules = [
   { key: 'department', path: 'departments', label: 'Departments', icon: Building2, table: 'DEPARTMENT', fields: [['dept_id', 'Department ID', 'number', true], ['dept_name', 'Department name', 'text', true], ['total_students', 'Total students', 'number'], ['total_faculty', 'Total faculty', 'number'], ['feedback', 'Feedback', 'number'], ['budget', 'Budget', 'number'], ['hod_name', 'HOD name', 'text']] },
@@ -76,6 +78,7 @@ function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [activity, setActivity] = useState([]);
+  const [authUser, setAuthUser] = useState(null);
   const route = resolvePath(pathname);
   const active = route.active;
   const current = modules.find((module) => module.key === active);
@@ -213,14 +216,14 @@ function App() {
 
   if (!route.found) return <NotFound onHome={() => navigate('/dashboard')} onBack={() => window.history.back()} />;
   if (active === 'landing') return <CampusTourLanding onExplore={() => navigate('/login')} onLogin={() => navigate('/login')} onNavigate={navigate} data={data} loading={loading} loadErrors={loadErrors} />;
-  if (active === 'login' || active === 'register') return <AdminAccessPage mode={active} onHome={() => navigate('/')} onLogin={() => navigate('/login')} />;
+  if (active === 'login' || active === 'register') return <AdminAccessPage mode={active} onHome={() => navigate('/')} onLogin={() => navigate('/login')} onAuthSuccess={(user) => { setAuthUser(user); navigate('/dashboard'); }} />;
 
   return <div className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
     <aside className={`sidebar ${mobileOpen ? 'show' : ''}`}>{nav}</aside>
     {mobileOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <main className="main">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" aria-label={mobileOpen ? 'Close navigation' : 'Toggle sidebar'} onClick={() => { if (window.matchMedia('(max-width: 700px)').matches) setMobileOpen((open) => !open); else setSidebarCollapsed((collapsed) => !collapsed); }}><Menu /></button><div className="breadcrumb"><a href="/dashboard" onClick={(event) => { event.preventDefault(); navigate('/dashboard'); }}>Workspace</a><span>/</span><b>{current?.label || 'Dashboard'}</b></div></div>
-        <div className="top-actions"><form className="search-global" onSubmit={submitSearch}><Search size={16} /><input aria-label="Search modules" placeholder="Search modules..." value={query} onChange={(event) => setQuery(event.target.value)} /><button type="submit" className="search-submit">Go</button></form><button className="icon-btn notification" aria-label="Notifications" onClick={() => setUtilityModal('notifications')}><Bell size={19} /></button><div className="profile-wrap"><button className="profile" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => setProfileOpen((open) => !open)}><div className="avatar">WS</div><div><b>Workspace</b><small>Account access not configured</small></div><ChevronDown size={15} /></button>{profileOpen && <div className="profile-menu" role="menu"><button role="menuitem" onClick={() => { setProfileOpen(false); setUtilityModal('settings'); }}><Settings size={15} /> Workspace settings</button><button role="menuitem" onClick={() => navigate('/')}><Home size={15} /> Public landing page</button><button role="menuitem" onClick={() => navigate('/login')}><ArrowLeft size={15} /> Login page</button></div>}</div></div>
+        <div className="top-actions"><form className="search-global" onSubmit={submitSearch}><Search size={16} /><input aria-label="Search modules" placeholder="Search modules..." value={query} onChange={(event) => setQuery(event.target.value)} /><button type="submit" className="search-submit">Go</button></form><button className="icon-btn notification" aria-label="Notifications" onClick={() => setUtilityModal('notifications')}><Bell size={19} /></button><div className="profile-wrap"><button className="profile" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => setProfileOpen((open) => !open)}><div className="avatar">{authUser ? (authUser.full_name || authUser.email || 'WS').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase() : 'WS'}</div><div><b>{authUser ? (authUser.full_name || authUser.email) : 'Workspace'}</b><small>{authUser ? (authUser.email || 'Authenticated') : 'Account access not configured'}</small></div><ChevronDown size={15} /></button>{profileOpen && <div className="profile-menu" role="menu"><button role="menuitem" onClick={() => { setProfileOpen(false); setUtilityModal('settings'); }}><Settings size={15} /> Workspace settings</button><button role="menuitem" onClick={() => navigate('/')}><Home size={15} /> Public landing page</button>{authUser ? <button role="menuitem" onClick={async () => { await logoutSession(); setAuthUser(null); navigate('/login'); }}><ArrowLeft size={15} /> Sign out</button> : <button role="menuitem" onClick={() => navigate('/login')}><ArrowLeft size={15} /> Login page</button>}</div>}</div></div>
       </header>
       <section className="content">
         <div key={active} className="page-transition">
@@ -416,9 +419,75 @@ function CampusTourLanding({ onExplore, onLogin, onNavigate, data, loading, load
     {demoOpen && <div className="ct-demo-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDemoOpen(false); }}><section className="ct-demo-modal" role="dialog" aria-modal="true" aria-labelledby="ct-demo-title"><header><div><span className="section-kicker">PRODUCT PREVIEW</span><h2 id="ct-demo-title">A clearer view of campus.</h2></div><button aria-label="Close demo preview" onClick={() => setDemoOpen(false)}><X size={19} /></button></header><div className="ct-demo-screen"><aside><span className="ct-demo-logo"><CampusFlowLogo size={18} /></span><i /><i /><i /><i /></aside><div className="ct-demo-content"><div className="ct-demo-greeting"><span><small>WORKSPACE OVERVIEW</small><b>Your campus, in sync.</b></span><span className="ct-demo-chip">LIVE VIEW</span></div><div className="ct-demo-metrics"><span><small>Students</small><b>{loading ? '\u2014' : data.student.length.toLocaleString()}</b></span><span><small>Faculty</small><b>{loading ? '\u2014' : data.faculty.length.toLocaleString()}</b></span><span><small>Courses</small><b>{loading ? '\u2014' : data.course.length.toLocaleString()}</b></span></div><div className="ct-demo-chart"><div><b>Enrollment by department</b><small>Current student records</small></div><div className="ct-demo-bars">{departmentCounts.slice(0, 7).map((department, index) => <i key={department.dept_id} className={`bar-${index % 4}`} title={`${department.dept_name}: ${department.count} students`} style={{ height: `${Math.max(4, (department.count / maxDepartmentCount) * 100)}%` }} />)}</div></div></div></div><p className="ct-demo-disclaimer">Preview values come from your connected campus records.</p></section></div>}  </main>;
 }
 
-function AdminAccessPage({ mode, onHome, onLogin }) {
+function AdminAccessPage({ mode, onHome, onLogin, onAuthSuccess }) {
   const isLogin = mode === 'login';
-  return <main className="ct-login-page"><ColorBends className="ct-color-bends ct-login-bends" colors={['#5369F4', '#39C7D0', '#B778EC']} rotation={65} speed={0.18} scale={1.15} frequency={1} warpStrength={1} mouseInfluence={0.9} noise={0.12} parallax={0.45} iterations={1} intensity={1.25} bandWidth={6} transparent /><a className="landing-brand ct-brand" href="/" onClick={(event) => { event.preventDefault(); onHome(); }} aria-label="CampusFlow home"><span className="landing-brand-mark"><CampusFlowLogo size={23} /></span><span>Campus<b>Flow</b><small>COLLEGE MANAGEMENT</small></span></a><section className="ct-login-card"><span className="ct-login-icon"><LayoutDashboard size={22} /></span><div className="section-kicker">{isLogin ? 'ADMINISTRATOR LOGIN' : 'REGISTER'}</div><h1>{isLogin ? 'Welcome to your campus workspace.' : 'CampusFlow accounts are not available yet.'}</h1><p>This project’s frontend is connected to a configurable records API, but no login, registration, or Django authentication endpoint is configured here. {isLogin ? 'Admin access cannot be verified by this page.' : 'Account creation cannot be completed until an authentication service is connected.'}</p><div className="ct-login-notice"><AlertCircle size={17} /><span>Connect your institution’s authentication service before using this application with protected data.</span></div>{!isLogin && <button className="landing-primary" onClick={onLogin}>Go to admin login <ArrowUpRight size={16} /></button>}<button className="ct-back-link" onClick={onHome}>Return to CampusFlow</button></section><small className="ct-login-foot">CampusFlow · Administrator portal</small></main>;
+  const googleBtnRef = React.useRef(null);
+  const [authStatus, setAuthStatus] = useState({ type: '', message: '' });
+  const [authBusy, setAuthBusy] = useState(false);
+  const googleClientId = (import.meta.env?.VITE_GOOGLE_CLIENT_ID || '').trim();
+  const djangoAuthUrl = `${(import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '')}/auth/google/`;
+
+  useEffect(() => {
+    if (!isLogin || !googleClientId || !googleBtnRef.current) return undefined;
+    let cancelled = false;
+    const initGoogle = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleBtnRef.current) return false;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: async (response) => {
+          if (!response?.credential) {
+            setAuthStatus({ type: 'error', message: 'Google sign-in was cancelled or returned no credential.' });
+            return;
+          }
+          setAuthBusy(true);
+          setAuthStatus({ type: '', message: '' });
+          try {
+            const res = await fetch(djangoAuthUrl, {
+              method: 'POST',
+              credentials: 'include',
+              headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+              body: JSON.stringify({ credential: response.credential }),
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok || data?.success === false) {
+              const fallback = res.status === 409
+                ? 'An account with this email already exists and cannot be automatically linked.'
+                : 'Google authentication failed.';
+              setAuthStatus({ type: 'error', message: data?.message || fallback });
+              return;
+            }
+            if (data?.data?.access) setAccessToken(data.data.access);
+            if (typeof onAuthSuccess === 'function' && data?.data?.user) {
+              onAuthSuccess(data.data.user);
+              return;
+            }
+            setAuthStatus({
+              type: 'success',
+              message: `Verified as ${data?.data?.user?.email || 'Google user'}.`,
+            });
+          } catch {
+            setAuthStatus({ type: 'error', message: 'Could not reach the authentication server.' });
+          } finally {
+            setAuthBusy(false);
+          }
+        },
+        cancel_on_tap_outside: true,
+      });
+      googleBtnRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: 300,
+        text: 'signin_with',
+      });
+      return true;
+    };
+    if (initGoogle()) return () => { cancelled = true; };
+    const timer = window.setInterval(() => { if (initGoogle()) window.clearInterval(timer); }, 250);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [isLogin, googleClientId, djangoAuthUrl, onAuthSuccess]);
+
+  return <main className="ct-login-page"><ColorBends className="ct-color-bends ct-login-bends" colors={['#5369F4', '#39C7D0', '#B778EC']} rotation={65} speed={0.18} scale={1.15} frequency={1} warpStrength={1} mouseInfluence={0.9} noise={0.12} parallax={0.45} iterations={1} intensity={1.25} bandWidth={6} transparent /><a className="landing-brand ct-brand" href="/" onClick={(event) => { event.preventDefault(); onHome(); }} aria-label="CampusFlow home"><span className="landing-brand-mark"><CampusFlowLogo size={23} /></span><span>Campus<b>Flow</b><small>COLLEGE MANAGEMENT</small></span></a><section className="ct-login-card"><span className="ct-login-icon"><LayoutDashboard size={22} /></span><div className="section-kicker">{isLogin ? 'ADMINISTRATOR LOGIN' : 'REGISTER'}</div><h1>{isLogin ? 'Welcome to your campus workspace.' : 'CampusFlow accounts are not available yet.'}</h1><p>This project’s frontend is connected to a configurable records API. {isLogin ? 'Sign in securely with Google Identity Services once GOOGLE_CLIENT_ID is configured on both frontend and backend.' : 'Account creation cannot be completed until an authentication service is connected.'}</p>{isLogin && (googleClientId ? <div style={{ margin: '18px 0 8px', display: 'flex', justifyContent: 'center' }}><div ref={googleBtnRef} aria-label="Sign in with Google" /></div> : <div className="ct-login-notice"><AlertCircle size={17} /><span>Set VITE_GOOGLE_CLIENT_ID in .env to enable the official Google Sign-In button.</span></div>)}{authBusy && <p style={{ fontSize: 12, opacity: 0.85, textAlign: 'center' }}>Verifying Google identity…</p>}{authStatus.message && <div className="ct-login-notice" role={authStatus.type === 'error' ? 'alert' : 'status'}><AlertCircle size={17} /><span>{authStatus.message}</span></div>}{!isLogin && <button className="landing-primary" onClick={onLogin}>Go to admin login <ArrowUpRight size={16} /></button>}<button className="ct-back-link" onClick={onHome}>Return to CampusFlow</button></section><small className="ct-login-foot">CampusFlow · Administrator portal</small></main>;
 }
 
 function Dashboard({ data, dashboard, activity, loading, loadErrors, onRetry, navigate, openAdd }) {
@@ -446,7 +515,7 @@ function Dashboard({ data, dashboard, activity, loading, loadErrors, onRetry, na
   ].sort((a, b) => new Date(a.date) - new Date(b.date)).slice(0, 4);
   const latestStudents = dashboard.recentStudents;
   return <>
-    <div className="welcome hero-welcome"><div className="welcome-copy"><div className="eyebrow"><span className="eyebrow-line" /> CAMPUS OVERVIEW <span className="eyebrow-date">{date}</span></div><h1>Good morning, Admin <Sparkles size={19} /></h1><p>A clear view of the people and programs shaping your campus.</p></div><div className="welcome-visual"><img src="/images/campus-workspace.jpg" alt="Connected digital campus illustration" /></div><div className="welcome-actions"><span className="data-mode"><span />{SEED_DATA_ENABLED ? 'Demo workspace' : 'Live connection'}</span><button className="primary" disabled={loading || Boolean(loadErrors.student)} onClick={openAdd}><Plus size={17} /> Add student</button></div></div>
+    <div className="welcome hero-welcome"><LightRays className="dashboard-light-rays" raysOrigin="top-center" raysColor="#86b2ff" raysSpeed={0.8} lightSpread={0.95} rayLength={2.5} glow={0.5} haze={0.25} followMouse mouseInfluence={0.08} clickPulse={false} opacity={0.55} maxDevicePixelRatio={1.5} /><div className="welcome-copy"><div className="eyebrow"><span className="eyebrow-line" /> CAMPUS OVERVIEW <span className="eyebrow-date">{date}</span></div><h1>Good morning, Admin <Sparkles size={19} /></h1><p>A clear view of the people and programs shaping your campus.</p></div><div className="welcome-visual"><img src="/images/campus-workspace.jpg" alt="Connected digital campus illustration" /></div><div className="welcome-actions"><span className="data-mode"><span />{SEED_DATA_ENABLED ? 'Demo workspace' : 'Live connection'}</span><button className="primary" disabled={loading || Boolean(loadErrors.student)} onClick={openAdd}><Plus size={17} /> Add student</button></div></div>
     {hasErrors && <div className="notice error-notice" role="alert"><AlertCircle size={17} />Some records could not be loaded from the {SEED_DATA_ENABLED ? 'demo data store' : 'backend API'}. Retry to refresh the dashboard.<button className="secondary retry-button" onClick={onRetry}>Retry</button></div>}
     <div className="stats-grid">{stats.map((stat) => <button className="stat-card stat-card-button" key={stat.label} disabled={loading || Boolean(loadErrors[stat.key])} onClick={() => navigate(pathFor(stat.key))}><div className="stat-topline"><span className={`stat-icon ${stat.color}`}><stat.icon size={19} /></span><span className="stat-open"><ArrowUpRight size={15} /></span></div><div className="stat-value">{loading || loadErrors[stat.key] ? '—' : typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value}</div><div className="stat-label">{stat.label}</div><div className="stat-note">{stat.detail}</div></button>)}</div>
     <div className="dashboard-grid dashboard-primary-grid" id="analytics-section">

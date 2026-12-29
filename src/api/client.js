@@ -1,12 +1,10 @@
+import { authFetch } from './auth.js';
 import { collectionUrl, recordUrl } from './endpoints.js';
 
 async function request(url, options = {}) {
   let response;
   try {
-    response = await fetch(url, {
-      ...options,
-      headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers },
-    });
+    response = await authFetch(url, options);
   } catch (error) {
     throw new Error(`Could not reach the backend API at ${url}. Check that the server is running and allows this site through CORS.`, { cause: error });
   }

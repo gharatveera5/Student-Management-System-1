@@ -151,3 +151,84 @@ For real student data, the backend must provide authentication and authorization
 - Future pushes to the connected Git branch trigger Vercel builds and deployments. Pull requests and non-production branches can use Preview deployments. See [Vercel Git deployments](https://vercel.com/docs/git).
 
 This guide documents the deployment steps only. No GitHub push or Vercel deployment has been performed as part of this preparation.
+
+
+---
+
+# Part 2: Django Backend Deployment on AWS EC2
+
+> All original Vercel frontend deployment instructions above remain unchanged. Use this section to deploy the existing `django_backend/` application alongside the Vercel frontend.
+
+## 8. Backend Deployment on AWS EC2 (Ubuntu 24.04 LTS)
+
+1. Launch an **Ubuntu 24.04 LTS** instance (`t3.small` or `t2.micro` for testing).
+2. Configure **Security Group** inbound rules:
+   - **SSH (22):** Your IP only (`My IP`).
+   - **HTTP (80):** `0.0.0.0/0` (Certbot verification and HTTPS redirect).
+   - **HTTPS (443):** `0.0.0.0/0`.
+   - Do **not** expose Gunicorn (`8000`) or MySQL (`3306`) publicly.
+3. Install system dependencies, clone the repo, and set up the virtual environment:
+   ```bash
+   sudo apt update && sudo apt upgrade -y
+   sudo apt install -y python3 python3-venv python3-pip git nginx pkg-config default-libmysqlclient-dev build-essential
+   git clone https://github.com/gharatveera5/Student-Management-System-1.git
+   cd Student-Management-System-1
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
+4. Collect static files and start Gunicorn via `systemd` (`/etc/systemd/system/campusflow.service`) and Nginx (`/etc/nginx/sites-available/campusflow`) as detailed in [AWS_EC2_DEPLOYMENT.md](./AWS_EC2_DEPLOYMENT.md).
+
+## 9. MySQL Database Configuration
+
+- Configure MySQL credentials in `.env` on the EC2 server (never commit `.env`):
+  ```dotenv
+  DB_NAME=SMS
+  DB_USER=<mysql_user>
+  DB_PASSWORD=<mysql_password>
+  DB_HOST=<mysql_host_or_rds_endpoint>
+  DB_PORT=3306
+  ```
+- Back up the existing `SMS` database before running migrations:
+  ```bash
+  mysqldump -h <db_host> -u <db_user> -p SMS > sms_backup.sql
+  python django_backend/manage.py migrate
+  ```
+- All 14 `sms_api` models use `managed = False`, so Django will **not** alter, drop, or overwrite existing `SMS` tables.
+
+## 10. Frontend-to-Backend API Connection
+
+In **Vercel Project Settings → Environment Variables**, set:
+- `VITE_API_BASE_URL=https://api.your-domain.com/api/v1`
+- `VITE_GOOGLE_CLIENT_ID=<your-google-client-id>.apps.googleusercontent.com`
+
+Redeploy the frontend after updating environment variables. On the backend `.env`, set `FRONTEND_ORIGIN=https://your-frontend-domain.com` (exact origin, no trailing slash); `CORS_ALLOW_CREDENTIALS = True` is already configured.
+
+## 11. Google OAuth Production Configuration
+
+1. Open Google Cloud Console → **Google Auth Platform → Clients → Web Application**.
+2. Add your production frontend origin (`https://your-frontend-domain.com`) to **Authorized JavaScript origins**.
+3. Set `GOOGLE_CLIENT_ID` on EC2 `.env` and `VITE_GOOGLE_CLIENT_ID` on Vercel to the same Web Application Client ID.
+4. Never expose a Google client secret in `VITE_*` variables.
+
+## 12. HTTPS and Production Environment Variables
+
+Install Certbot and enable HTTPS on Nginx:
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d api.your-domain.com
+```
+
+Required backend production `.env` variables:
+```dotenv
+DJANGO_SECRET_KEY=<strong-random-secret>
+DJANGO_DEBUG=False
+DJANGO_ALLOWED_HOSTS=api.your-domain.com
+FRONTEND_ORIGIN=https://your-frontend-domain.com
+GOOGLE_CLIENT_ID=<your-google-client-id>.apps.googleusercontent.com
+JWT_ACCESS_TOKEN_LIFETIME_MINUTES=15
+JWT_REFRESH_TOKEN_LIFETIME_DAYS=7
+JWT_COOKIE_SECURE=True
+JWT_COOKIE_SAMESITE=Lax
+```
